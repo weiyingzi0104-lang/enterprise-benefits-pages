@@ -1,0 +1,4585 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>企会嘉运营管理后台</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    :root {
+      --primary: #1677ff;
+      --primary-dark: #0958d9;
+      --primary-soft: #eaf3ff;
+      --primary-light: #f4f8ff;
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #667085;
+      --subtle: #98a2b3;
+      --line: #e5e7eb;
+      --line-soft: #eef2f7;
+      --green: #16a34a;
+      --orange: #b45309;
+      --red: #dc2626;
+      --shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+      --shadow-hover: 0 12px 28px rgba(15, 23, 42, 0.09);
+      --sidebar-width: 260px;
+      --topbar-height: 64px;
+    }
+
+    body {
+      margin: 0;
+      min-width: 320px;
+      color: var(--text);
+      background: var(--bg);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      overflow-x: hidden;
+    }
+
+    button,
+    input,
+    select {
+      font-family: inherit;
+    }
+
+    .app {
+      min-height: 100vh;
+      width: 100%;
+      overflow-x: hidden;
+    }
+
+    .sidebar {
+      position: fixed;
+      inset: 0 auto 0 0;
+      z-index: 30;
+      width: var(--sidebar-width);
+      background: #fff;
+      border-right: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .brand {
+      height: var(--topbar-height);
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border-bottom: 1px solid var(--line-soft);
+      flex: none;
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: var(--primary);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      flex: none;
+    }
+
+    .brand-title {
+      font-size: 17px;
+      font-weight: 760;
+      color: var(--primary);
+      white-space: nowrap;
+    }
+
+    .menu {
+      padding: 12px 10px 20px;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    .menu-group {
+      margin-bottom: 4px;
+    }
+
+    .menu-main {
+      width: 100%;
+      min-height: 42px;
+      border: 0;
+      background: transparent;
+      border-radius: 8px;
+      padding: 0 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: #344054;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      text-align: left;
+    }
+
+    .menu-main:hover {
+      background: #f3f8ff;
+      color: var(--primary);
+    }
+
+    .menu-main.active {
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    .menu-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      background: #f2f4f7;
+      color: #667085;
+      font-size: 13px;
+      flex: none;
+    }
+
+    .menu-main.active .menu-icon,
+    .menu-main:hover .menu-icon {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .menu-icon svg {
+      width: 16px;
+      height: 16px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .menu-label {
+      flex: 1;
+      min-width: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-size: 14px;
+    }
+
+    .menu-arrow {
+      color: #98a2b3;
+      font-size: 12px;
+      transition: transform 0.16s ease;
+    }
+
+    .menu-group.open .menu-arrow {
+      transform: rotate(90deg);
+    }
+
+    .submenu {
+      display: none;
+      padding: 4px 0 6px 44px;
+    }
+
+    .menu-group.open .submenu {
+      display: block;
+    }
+
+    .submenu-item {
+      width: 100%;
+      min-height: 34px;
+      border: 0;
+      background: transparent;
+      color: #667085;
+      border-radius: 7px;
+      padding: 0 10px;
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      font-size: 13px;
+      text-align: left;
+    }
+
+    .submenu-item:hover {
+      background: #f3f8ff;
+      color: var(--primary);
+    }
+
+    .submenu-item.active {
+      color: var(--primary);
+      background: var(--primary-soft);
+      font-weight: 650;
+    }
+
+    .topbar {
+      position: fixed;
+      top: 0;
+      left: var(--sidebar-width);
+      right: 0;
+      z-index: 20;
+      height: var(--topbar-height);
+      background: #fff;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 0 24px;
+    }
+
+    .top-left,
+    .top-right {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .system-name {
+      font-size: 18px;
+      font-weight: 760;
+      white-space: nowrap;
+    }
+
+    .breadcrumb {
+      color: var(--muted);
+      font-size: 13px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 300px;
+    }
+
+    .breadcrumb span:last-child {
+      color: var(--primary);
+      font-weight: 650;
+    }
+
+    .top-btn {
+      height: 36px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      color: #475467;
+      padding: 0 12px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      white-space: nowrap;
+    }
+
+    .top-btn:hover {
+      color: var(--primary);
+      border-color: #b7d5ff;
+      background: #f8fbff;
+    }
+
+    .top-icon-btn {
+      width: 36px;
+      padding: 0;
+      display: grid;
+      place-items: center;
+    }
+
+    .top-icon-btn svg {
+      width: 17px;
+      height: 17px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .tenant {
+      position: relative;
+      flex: none;
+    }
+
+    .tenant-btn {
+      min-width: 164px;
+      height: 36px;
+      padding: 0 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      background: #f8fbff;
+      color: #1d2939;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .tenant-btn:hover {
+      border-color: #9cc8ff;
+      color: var(--primary);
+    }
+
+    .tenant-arrow-icon {
+      width: 16px;
+      height: 16px;
+      position: relative;
+      flex: none;
+    }
+
+    .tenant-arrow-icon::before {
+      content: "";
+      position: absolute;
+      left: 4px;
+      top: 5px;
+      width: 7px;
+      height: 7px;
+      border-right: 2px solid currentColor;
+      border-bottom: 2px solid currentColor;
+      transform: rotate(45deg);
+    }
+
+    .tenant-menu {
+      display: none;
+      position: absolute;
+      right: 0;
+      top: 44px;
+      width: 220px;
+      padding: 8px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #fff;
+      box-shadow: 0 14px 32px rgba(15, 23, 42, 0.12);
+    }
+
+    .tenant.open .tenant-menu {
+      display: block;
+    }
+
+    .tenant-option {
+      min-height: 40px;
+      padding: 0 10px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      font-size: 14px;
+      transition: all 0.16s ease;
+    }
+
+    .tenant-option:hover {
+      background: #f3f8ff;
+    }
+
+    .tenant-option.active {
+      color: var(--primary);
+      background: var(--primary-soft);
+      font-weight: 700;
+    }
+
+    .user {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      white-space: nowrap;
+    }
+
+    .avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+    }
+
+    .main {
+      margin-left: var(--sidebar-width);
+      width: calc(100vw - var(--sidebar-width));
+      min-height: 100vh;
+      padding-top: var(--topbar-height);
+      overflow-x: hidden;
+    }
+
+    .workspace-tabs {
+      min-height: 46px;
+      padding: 8px 24px 0;
+      background: #f8fafc;
+      border-bottom: 1px solid var(--line-soft);
+      display: flex;
+      align-items: flex-end;
+      gap: 6px;
+      overflow-x: auto;
+    }
+
+    .workspace-tabs.empty {
+      display: none;
+    }
+
+    .workspace-tab {
+      height: 38px;
+      min-width: 112px;
+      max-width: 190px;
+      border: 1px solid var(--line-soft);
+      border-bottom: 0;
+      border-radius: 9px 9px 0 0;
+      background: #f3f6fb;
+      color: #475467;
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 0 8px 0 12px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      flex: none;
+    }
+
+    .workspace-tab:hover {
+      color: var(--primary);
+      background: #fff;
+    }
+
+    .workspace-tab.active {
+      color: var(--primary);
+      background: #fff;
+      border-color: #d6e8ff;
+      font-weight: 700;
+      box-shadow: 0 -2px 8px rgba(15, 23, 42, 0.04);
+    }
+
+    .workspace-tab-label {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: 13px;
+    }
+
+    .workspace-tab-close {
+      width: 20px;
+      height: 20px;
+      border: 0;
+      border-radius: 6px;
+      background: transparent;
+      color: #98a2b3;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      flex: none;
+      font-size: 15px;
+      line-height: 1;
+    }
+
+    .workspace-tab-close:hover {
+      color: var(--red);
+      background: #fee2e2;
+    }
+
+    .content {
+      padding: 24px;
+      width: 100%;
+      max-width: none;
+      min-width: 0;
+      overflow-x: hidden;
+    }
+
+    .page-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 20px;
+      margin-bottom: 18px;
+    }
+
+    .page-title h1 {
+      margin: 0;
+      font-size: 24px;
+      line-height: 1.25;
+      font-weight: 760;
+    }
+
+    .page-title p {
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .page-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .date-pill {
+      height: 36px;
+      display: inline-flex;
+      align-items: center;
+      padding: 0 12px;
+      border: 1px solid var(--line);
+      background: #fff;
+      border-radius: 8px;
+      color: var(--muted);
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    .btn {
+      height: 36px;
+      border: 1px solid #d0d5dd;
+      border-radius: 8px;
+      background: #fff;
+      color: #344054;
+      padding: 0 14px;
+      cursor: pointer;
+      font-size: 14px;
+      transition: all 0.16s ease;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: #f8fbff;
+    }
+
+    .btn.primary {
+      color: #fff;
+      background: var(--primary);
+      border-color: var(--primary);
+    }
+
+    .btn.primary:hover {
+      background: var(--primary-dark);
+      border-color: var(--primary-dark);
+      color: #fff;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid rgba(229, 231, 235, 0.78);
+      border-radius: 10px;
+      box-shadow: var(--shadow);
+      padding: 18px;
+      min-width: 0;
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 14px;
+      font-size: 16px;
+      font-weight: 760;
+    }
+
+    .section-sub {
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 400;
+    }
+
+    .metric-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .metric-card {
+      position: relative;
+      transition: all 0.16s ease;
+      border-color: transparent;
+      overflow: hidden;
+    }
+
+    .metric-card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-hover);
+      border-color: #cfe4ff;
+    }
+
+    .metric-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: var(--muted);
+      font-size: 14px;
+      gap: 18px;
+    }
+
+    .metric-icon {
+      width: 60px;
+      height: 60px;
+      border-radius: 16px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      flex: none;
+    }
+
+    .metric-icon svg {
+      width: 32px;
+      height: 32px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .metric-value {
+      margin: 12px 0 6px;
+      font-size: 28px;
+      line-height: 1.15;
+      font-weight: 780;
+      letter-spacing: 0;
+    }
+
+    .metric-change {
+      font-size: 13px;
+    }
+
+    .metric-change.up {
+      color: var(--red);
+    }
+
+    .metric-change.down {
+      color: var(--green);
+    }
+
+    .metric-change.flat {
+      color: var(--primary);
+    }
+
+    .scope {
+      margin-top: 10px;
+      color: var(--subtle);
+      font-size: 12px;
+    }
+
+    .flow-card {
+      margin-bottom: 18px;
+    }
+
+    .flow-scroll {
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+
+    .flow {
+      min-width: 1120px;
+      display: grid;
+      grid-template-columns: repeat(9, minmax(110px, 1fr));
+      gap: 14px;
+      align-items: stretch;
+    }
+
+    .flow-node {
+      position: relative;
+      border: 1px solid #dbeafe;
+      background: #fbfdff;
+      border-radius: 10px;
+      padding: 12px 10px;
+      min-height: 104px;
+    }
+
+    .flow-node:not(:last-child)::after {
+      content: ">";
+      position: absolute;
+      right: -13px;
+      top: 38px;
+      color: var(--primary);
+      font-weight: 800;
+      font-size: 15px;
+    }
+
+    .flow-step {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      display: grid;
+      place-items: center;
+      color: #fff;
+      background: var(--primary);
+      font-size: 12px;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .flow-name {
+      font-weight: 720;
+      margin-bottom: 6px;
+      font-size: 14px;
+    }
+
+    .flow-desc {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.42fr) 380px;
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    .left-stack,
+    .right-stack {
+      display: grid;
+      gap: 18px;
+      align-content: stretch;
+      height: 100%;
+    }
+
+    .left-stack > .card,
+    .right-stack > .card {
+      height: 100%;
+    }
+
+    .home-panel {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .two-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 18px;
+    }
+
+    .todo-list,
+    .remind-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .todo {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 46px;
+      padding: 10px 12px;
+      border: 1px solid var(--line-soft);
+      border-radius: 8px;
+      background: #fbfdff;
+      font-size: 14px;
+    }
+
+    .todo-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--primary);
+      flex: none;
+    }
+
+    .small-btn {
+      border: 0;
+      border-radius: 6px;
+      padding: 6px 10px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      cursor: pointer;
+      transition: all 0.16s ease;
+      white-space: nowrap;
+    }
+
+    .small-btn:hover {
+      background: #dcecff;
+    }
+
+    .resource-model {
+      display: grid;
+      gap: 14px;
+    }
+
+    .model-flow {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .model-node {
+      padding: 7px 10px;
+      border-radius: 999px;
+      border: 1px solid #dbeafe;
+      background: #f8fbff;
+      color: #1d4ed8;
+      font-size: 12px;
+      font-weight: 650;
+    }
+
+    .model-arrow {
+      color: #98a2b3;
+      font-size: 12px;
+    }
+
+    .model-desc {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.65;
+      margin: 0;
+    }
+
+    .resource-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .resource-tag {
+      border: 1px solid var(--line-soft);
+      background: #fff;
+      color: #475467;
+      border-radius: 8px;
+      padding: 7px 9px;
+      font-size: 12px;
+    }
+
+    .quick-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-rows: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      flex: 1;
+    }
+
+    .quick-item {
+      min-height: 112px;
+      border: 1px solid var(--line-soft);
+      border-radius: 9px;
+      padding: 14px;
+      background: #fbfdff;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .quick-item:hover {
+      transform: translateY(-2px);
+      border-color: #b7d5ff;
+      background: #f3f8ff;
+    }
+
+    .quick-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+
+    .quick-title {
+      font-weight: 720;
+      margin-bottom: 5px;
+    }
+
+    .quick-desc {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .section-icon-action {
+      width: 30px;
+      height: 30px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      color: #667085;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      padding: 0;
+    }
+
+    .section-icon-action:hover {
+      color: var(--primary);
+      border-color: #b7d5ff;
+      background: var(--primary-soft);
+    }
+
+    .section-icon-action svg {
+      width: 16px;
+      height: 16px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .chart-wrap {
+      height: 266px;
+    }
+
+    .chart-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    .data-table {
+      min-width: 860px;
+    }
+
+    th {
+      text-align: left;
+      color: var(--muted);
+      font-weight: 650;
+      background: #f8fafc;
+      padding: 12px;
+      border-bottom: 1px solid var(--line-soft);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 13px 12px;
+      border-bottom: 1px solid var(--line-soft);
+      white-space: nowrap;
+    }
+
+    tr:last-child td {
+      border-bottom: 0;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      height: 24px;
+      padding: 0 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 650;
+    }
+
+    .tag.running,
+    .tag.active {
+      color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .tag.pending,
+    .tag.warning {
+      color: var(--orange);
+      background: #fff7ed;
+    }
+
+    .tag.ended,
+    .tag.default {
+      color: #64748b;
+      background: #f1f5f9;
+    }
+
+    .tag.success {
+      color: #15803d;
+      background: #ecfdf3;
+    }
+
+    .remind {
+      padding: 12px;
+      border: 1px solid var(--line-soft);
+      border-radius: 8px;
+      background: #fbfdff;
+      color: #475467;
+      font-size: 14px;
+      line-height: 1.55;
+    }
+
+    .tenant-scope {
+      display: grid;
+      gap: 10px;
+    }
+
+    .scope-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px dashed var(--line);
+      font-size: 14px;
+    }
+
+    .scope-row:last-child {
+      border-bottom: 0;
+    }
+
+    .scope-label {
+      color: var(--muted);
+      flex: none;
+    }
+
+    .scope-value {
+      text-align: right;
+      font-weight: 700;
+      line-height: 1.45;
+    }
+
+    .mock-page {
+      display: grid;
+      gap: 18px;
+      width: 100%;
+      min-width: 0;
+    }
+
+    .filter-card {
+      display: grid;
+      gap: 14px;
+    }
+
+    .filter-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(180px, 1fr));
+      gap: 12px;
+      align-items: end;
+    }
+
+    .filter-item {
+      display: grid;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .filter-label {
+      color: #475467;
+      font-size: 12px;
+      font-weight: 650;
+    }
+
+    .filter-actions {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding-top: 2px;
+    }
+
+    .list-action-bar {
+      display: flex;
+      justify-content: flex-start;
+      align-items: center;
+      gap: 10px;
+      margin-top: -4px;
+    }
+
+    .field,
+    .select,
+    .textarea {
+      height: 36px;
+      border: 1px solid #d0d5dd;
+      border-radius: 8px;
+      padding: 0 10px;
+      outline: none;
+      background: #fff;
+      color: #344054;
+      transition: all 0.16s ease;
+    }
+
+    .textarea {
+      height: 86px;
+      padding: 9px 10px;
+      resize: vertical;
+      line-height: 1.5;
+    }
+
+    .field:focus,
+    .select:focus,
+    .textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(22, 119, 255, 0.12);
+    }
+
+    .field:disabled {
+      background: #f8fafc;
+      color: #98a2b3;
+      cursor: not-allowed;
+    }
+
+    .form-page {
+      display: grid;
+      gap: 18px;
+      width: 100%;
+      min-width: 0;
+    }
+
+    .form-section {
+      display: grid;
+      gap: 16px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(180px, 1fr));
+      gap: 14px 16px;
+    }
+
+    .form-item {
+      display: grid;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .form-item.full {
+      grid-column: 1 / -1;
+    }
+
+    .permission-cascade {
+      grid-column: 1 / -1;
+      display: grid;
+      gap: 8px;
+    }
+
+    .role-multi-select {
+      position: relative;
+      min-width: 0;
+    }
+
+    .multi-select-trigger {
+      width: 100%;
+      min-height: 36px;
+      border: 1px solid #d0d5dd;
+      border-radius: 8px;
+      background: #fff;
+      padding: 0 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      color: #344054;
+      cursor: pointer;
+    }
+
+    .multi-select-trigger:hover {
+      border-color: #9cc8ff;
+    }
+
+    .multi-select-trigger span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .multi-select-menu {
+      display: none;
+      position: absolute;
+      z-index: 15;
+      top: 42px;
+      left: 0;
+      right: 0;
+      padding: 8px;
+      border: 1px solid #d0d5dd;
+      border-radius: 10px;
+      background: #fff;
+      box-shadow: var(--shadow-hover);
+    }
+
+    .role-multi-select.open .multi-select-menu {
+      display: grid;
+      gap: 6px;
+    }
+
+    .multi-select-menu .cascade-option {
+      min-height: 32px;
+    }
+
+    .multi-select-menu .cascade-option.active {
+      color: var(--primary);
+      background: var(--primary-soft);
+      font-weight: 700;
+    }
+
+    .cascade-box {
+      display: grid;
+      grid-template-columns: minmax(180px, 240px) minmax(260px, 1fr);
+      border: 1px solid #d0d5dd;
+      border-radius: 10px;
+      overflow: hidden;
+      background: #fff;
+      min-height: 132px;
+    }
+
+    .cascade-level {
+      padding: 12px;
+      display: grid;
+      gap: 8px;
+      align-content: start;
+    }
+
+    .cascade-level:first-child {
+      background: #f8fafc;
+      border-right: 1px solid var(--line-soft);
+    }
+
+    .cascade-option {
+      border: 0;
+      background: transparent;
+      min-height: 34px;
+      border-radius: 8px;
+      padding: 0 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #475467;
+      font-size: 13px;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .cascade-option.active {
+      color: var(--primary);
+      background: var(--primary-soft);
+      font-weight: 700;
+    }
+
+    .cascade-option:hover {
+      color: var(--primary);
+      background: #f3f8ff;
+    }
+
+    .cascade-option input {
+      accent-color: var(--primary);
+    }
+
+    .cascade-tip {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
+    .required {
+      color: var(--red);
+      margin-right: 4px;
+      font-weight: 800;
+    }
+
+    .form-footer {
+      position: sticky;
+      bottom: 0;
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 18px;
+      background: rgba(255, 255, 255, 0.96);
+      border: 1px solid rgba(229, 231, 235, 0.78);
+      border-radius: 10px;
+      box-shadow: var(--shadow);
+      z-index: 5;
+    }
+
+    .detail-page {
+      display: grid;
+      gap: 16px;
+      width: 100%;
+      min-width: 0;
+    }
+
+    .detail-page-actions {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+    }
+
+    .detail-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .employee-overview-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 320px;
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    .employee-overview-grid > .card {
+      height: 100%;
+    }
+
+    .detail-title {
+      display: grid;
+      gap: 4px;
+    }
+
+    .detail-title strong {
+      font-size: 18px;
+      color: #1d2939;
+    }
+
+    .detail-info-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(150px, 1fr));
+      gap: 14px 18px;
+      margin-top: 16px;
+    }
+
+    .detail-item {
+      display: grid;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .detail-item span {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .detail-item strong {
+      color: #1d2939;
+      font-size: 14px;
+      font-weight: 680;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .user-tag-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    .user-tag-chip {
+      height: 30px;
+      display: inline-flex;
+      align-items: center;
+      border-radius: 999px;
+      padding: 0 12px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 13px;
+      font-weight: 650;
+    }
+
+    .detail-tabs {
+      display: flex;
+      gap: 6px;
+      border-bottom: 1px solid var(--line-soft);
+      margin-bottom: 14px;
+      overflow-x: auto;
+    }
+
+    .asset-summary-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(180px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .asset-summary-card {
+      border: 1px solid var(--line-soft);
+      border-radius: 9px;
+      background: #f8fbff;
+      padding: 14px;
+      display: grid;
+      gap: 6px;
+    }
+
+    .asset-summary-card span {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .asset-summary-card strong {
+      color: #1d2939;
+      font-size: 22px;
+      font-weight: 780;
+    }
+
+    .asset-summary-card em {
+      color: var(--subtle);
+      font-style: normal;
+      font-size: 12px;
+    }
+
+    .asset-sub-tabs {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px;
+      border: 1px solid var(--line-soft);
+      border-radius: 9px;
+      background: #f8fafc;
+      margin-bottom: 14px;
+    }
+
+    .asset-sub-tab {
+      height: 32px;
+      border: 0;
+      border-radius: 7px;
+      background: transparent;
+      color: #667085;
+      padding: 0 14px;
+      cursor: pointer;
+      font-weight: 650;
+    }
+
+    .asset-sub-tab:hover {
+      color: var(--primary);
+    }
+
+    .asset-sub-tab.active {
+      color: var(--primary);
+      background: #fff;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08);
+    }
+
+    .detail-tab {
+      height: 38px;
+      border: 0;
+      border-bottom: 2px solid transparent;
+      background: transparent;
+      color: #667085;
+      padding: 0 14px;
+      cursor: pointer;
+      font-weight: 650;
+      white-space: nowrap;
+    }
+
+    .detail-tab:hover {
+      color: var(--primary);
+    }
+
+    .detail-tab.active {
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+    }
+
+    .detail-filter {
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .detail-filter .filter-item {
+      min-width: 180px;
+      max-width: 220px;
+    }
+
+    .detail-table-wrap {
+      width: 100%;
+      overflow: auto;
+      border: 1px solid var(--line-soft);
+      border-radius: 10px;
+    }
+
+    .detail-table {
+      width: 100%;
+      min-width: 780px;
+      border-collapse: separate;
+      border-spacing: 0;
+      background: #fff;
+    }
+
+    .detail-table th,
+    .detail-table td {
+      height: 44px;
+      padding: 0 12px;
+      border-bottom: 1px solid var(--line-soft);
+      text-align: left;
+      white-space: nowrap;
+      font-size: 13px;
+    }
+
+    .detail-table th {
+      background: #f8fafc;
+      color: #475467;
+      font-weight: 700;
+    }
+
+    .detail-table tr:last-child td {
+      border-bottom: 0;
+    }
+
+    .category-page {
+      display: grid;
+      gap: 18px;
+      width: 100%;
+      min-width: 0;
+    }
+
+    .category-tree {
+      display: grid;
+      gap: 10px;
+    }
+
+    .category-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .category-card {
+      border: 1px solid var(--line-soft);
+      border-radius: 9px;
+      background: #fbfdff;
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      position: relative;
+    }
+
+    .category-card.has-children {
+      cursor: pointer;
+    }
+
+    .category-card.level-1 {
+      background: #f8fbff;
+      border-color: #cfe4ff;
+    }
+
+    .category-card.level-2 {
+      margin-left: 34px;
+    }
+
+    .category-card.level-3 {
+      margin-left: 68px;
+    }
+
+    .category-main {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .category-toggle,
+    .category-toggle-placeholder {
+      width: 26px;
+      height: 26px;
+      flex: none;
+    }
+
+    .category-toggle {
+      border: 1px solid #dbeafe;
+      background: #fff;
+      color: #475467;
+      border-radius: 7px;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      font-size: 14px;
+      line-height: 1;
+    }
+
+    .category-toggle:hover,
+    .category-card.has-children:hover .category-toggle {
+      border-color: #9cc8ff;
+      color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .category-toggle.open {
+      color: var(--primary);
+      background: var(--primary-soft);
+      border-color: #b7d5ff;
+    }
+
+    .category-card.level-2::before,
+    .category-card.level-3::before {
+      content: "";
+      position: absolute;
+      left: -22px;
+      top: 50%;
+      width: 22px;
+      border-top: 1px solid #cfe4ff;
+    }
+
+    .category-name {
+      font-weight: 720;
+      color: #1d2939;
+    }
+
+    .category-meta {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .category-actions {
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+      flex: none;
+    }
+
+    .cms-builder {
+      display: grid;
+      grid-template-columns: 260px minmax(360px, 1fr) 320px;
+      gap: 16px;
+      width: 100%;
+      min-width: 0;
+      align-items: start;
+    }
+
+    .cms-panel {
+      background: #fff;
+      border: 1px solid rgba(229, 231, 235, 0.78);
+      border-radius: 10px;
+      box-shadow: var(--shadow);
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    .cms-panel-head {
+      height: 48px;
+      padding: 0 14px;
+      border-bottom: 1px solid var(--line-soft);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 760;
+    }
+
+    .cms-panel-body {
+      padding: 14px;
+      display: grid;
+      gap: 12px;
+    }
+
+    .component-group {
+      display: grid;
+      gap: 8px;
+    }
+
+    .component-title {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .component-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .component-item {
+      min-height: 64px;
+      border: 1px dashed #cbd5e1;
+      border-radius: 8px;
+      background: #fbfdff;
+      padding: 10px;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      color: #475467;
+      font-size: 13px;
+      cursor: grab;
+      transition: all 0.16s ease;
+    }
+
+    .component-icon {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .component-item:hover {
+      border-color: #9cc8ff;
+      color: var(--primary);
+      background: #f3f8ff;
+    }
+
+    .phone-stage {
+      display: grid;
+      justify-items: center;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .stage-toolbar {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .phone-frame {
+      width: 390px;
+      max-width: 100%;
+      min-height: 720px;
+      border: 10px solid #111827;
+      border-radius: 34px;
+      background: #f5f7fb;
+      overflow: hidden;
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.16);
+    }
+
+    .phone-status {
+      height: 30px;
+      background: #111827;
+      color: #fff;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 18px;
+    }
+
+    .phone-header {
+      height: 48px;
+      background: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 760;
+      border-bottom: 1px solid var(--line-soft);
+    }
+
+    .preview-body {
+      padding: 12px;
+      display: grid;
+      gap: 10px;
+      min-height: 622px;
+    }
+
+    .preview-block {
+      border: 1px solid #dbeafe;
+      border-radius: 10px;
+      background: #fff;
+      padding: 12px;
+      position: relative;
+      min-height: 64px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .preview-block.active {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(22, 119, 255, 0.12);
+    }
+
+    .preview-block.dragging {
+      opacity: 0.55;
+    }
+
+    .drag-handle {
+      position: absolute;
+      right: 10px;
+      top: 8px;
+      color: var(--subtle);
+      font-size: 12px;
+    }
+
+    .banner-preview {
+      height: 126px;
+      border-radius: 10px;
+      background: #eaf3ff;
+      display: grid;
+      align-content: center;
+      gap: 6px;
+      color: #1d4ed8;
+    }
+
+    .banner-preview span,
+    .mini-text {
+      color: #667085;
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
+    .nav-preview {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      text-align: center;
+      font-size: 12px;
+      color: #475467;
+    }
+
+    .nav-dot {
+      width: 34px;
+      height: 34px;
+      border-radius: 12px;
+      background: var(--primary-soft);
+      margin: 0 auto 6px;
+    }
+
+    .image-preview {
+      height: 92px;
+      border-radius: 10px;
+      background: #f8fafc;
+      border: 1px solid var(--line-soft);
+      display: grid;
+      place-items: center;
+      color: #667085;
+      font-size: 13px;
+    }
+
+    .notice-preview,
+    .coupon-preview {
+      border-radius: 8px;
+      background: #fff7ed;
+      color: #b45309;
+      padding: 10px;
+      font-size: 12px;
+    }
+
+    .goods-preview {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .goods-card {
+      height: 94px;
+      border-radius: 9px;
+      background: #f8fafc;
+      border: 1px solid var(--line-soft);
+      padding: 8px;
+      font-size: 12px;
+      color: #475467;
+    }
+
+    .cms-empty {
+      border: 1px dashed #b7d5ff;
+      border-radius: 10px;
+      background: #f8fbff;
+      min-height: 140px;
+      display: grid;
+      place-items: center;
+      color: var(--muted);
+      text-align: center;
+      line-height: 1.7;
+    }
+
+    .prop-form {
+      display: grid;
+      gap: 12px;
+    }
+
+    .prop-row {
+      display: grid;
+      gap: 6px;
+    }
+
+    .prop-row label {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .color-swatches {
+      display: flex;
+      gap: 8px;
+    }
+
+    .swatch {
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      border: 2px solid #fff;
+      box-shadow: 0 0 0 1px var(--line);
+    }
+
+    @media (max-width: 1180px) {
+      .cms-builder {
+        grid-template-columns: 1fr;
+      }
+
+      .phone-frame {
+        width: min(390px, 100%);
+      }
+    }
+
+    @media (max-width: 980px) {
+      .category-card.level-2,
+      .category-card.level-3 {
+        margin-left: 18px;
+      }
+    }
+
+    .table-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .status-tabs {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding-bottom: 2px;
+      padding: 12px;
+      border: 1px solid var(--line-soft);
+      border-radius: 10px;
+      background: #fff;
+      box-shadow: var(--shadow);
+    }
+
+    .status-tab {
+      min-height: 34px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 0 12px;
+      background: #fff;
+      color: #475467;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .status-tab:hover {
+      color: var(--primary);
+      border-color: #b7d5ff;
+      background: #f8fbff;
+    }
+
+    .status-tab.active {
+      color: var(--primary);
+      border-color: #b7d5ff;
+      background: var(--primary-soft);
+      font-weight: 700;
+    }
+
+    .status-count {
+      min-width: 22px;
+      height: 20px;
+      padding: 0 6px;
+      border-radius: 999px;
+      background: #f2f4f7;
+      color: #667085;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .status-tab.active .status-count {
+      background: #fff;
+      color: var(--primary);
+    }
+
+    .list-table-wrap {
+      width: 100%;
+      max-width: 100%;
+      overflow: auto;
+      border: 1px solid var(--line-soft);
+      border-radius: 10px;
+      background: #fff;
+    }
+
+    .list-table {
+      table-layout: fixed;
+      width: max-content;
+      min-width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+    }
+
+    .list-table th,
+    .list-table td {
+      min-width: 138px;
+      max-width: 240px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .list-table th:first-child,
+    .list-table td:first-child {
+      position: sticky;
+      left: 0;
+      z-index: 2;
+      width: 148px;
+      min-width: 148px;
+      max-width: 148px;
+      background: #fff;
+      box-shadow: 8px 0 12px rgba(15, 23, 42, 0.05);
+    }
+
+    .list-table th:first-child {
+      z-index: 3;
+      background: #f8fafc;
+    }
+
+    .list-table tr:hover td {
+      background: #fbfdff;
+    }
+
+    .list-table tr:hover td:first-child {
+      background: #fbfdff;
+    }
+
+    .table-pagination {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-top: 14px;
+      color: var(--muted);
+      font-size: 13px;
+      flex-wrap: wrap;
+    }
+
+    .pager {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .action-link {
+      border: 0;
+      background: transparent;
+      color: var(--primary);
+      cursor: pointer;
+      padding: 0 7px 0 0;
+    }
+
+    .action-link:hover {
+      color: var(--primary-dark);
+      text-decoration: underline;
+    }
+
+    .pager-btn {
+      min-width: 30px;
+      height: 30px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: #fff;
+      color: #475467;
+      cursor: pointer;
+    }
+
+    .pager-btn.active,
+    .pager-btn:hover {
+      color: var(--primary);
+      border-color: #b7d5ff;
+      background: var(--primary-soft);
+      font-weight: 700;
+    }
+
+    @media (max-width: 1280px) {
+      .metric-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .dashboard-grid,
+      .two-grid,
+      .employee-overview-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .detail-info-grid {
+        grid-template-columns: repeat(2, minmax(150px, 1fr));
+      }
+    }
+
+    @media (max-width: 1060px) {
+      :root {
+        --sidebar-width: 78px;
+      }
+
+      .brand {
+        justify-content: center;
+        padding: 0;
+      }
+
+      .brand-title,
+      .menu-label,
+      .menu-arrow,
+      .submenu {
+        display: none;
+      }
+
+      .menu-main {
+        justify-content: center;
+        padding: 0;
+      }
+
+      .topbar {
+        height: auto;
+        min-height: var(--topbar-height);
+        align-items: flex-start;
+        flex-direction: column;
+        padding: 12px 16px;
+      }
+
+      .main {
+        padding-top: 126px;
+      }
+
+      .top-left,
+      .top-right {
+        width: 100%;
+        flex-wrap: wrap;
+      }
+
+    }
+
+    @media (max-width: 720px) {
+      :root {
+        --sidebar-width: 0px;
+      }
+
+      .sidebar {
+        display: none;
+      }
+
+      .topbar {
+        left: 0;
+      }
+
+      .main {
+        margin-left: 0;
+        width: 100%;
+        padding-top: 178px;
+      }
+
+      .content {
+        padding: 16px;
+      }
+
+      .page-head {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .page-actions {
+        justify-content: flex-start;
+      }
+
+      .metric-grid,
+      .quick-grid,
+      .asset-summary-grid,
+      .detail-info-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .filter-card {
+        grid-template-columns: 1fr;
+      }
+
+      .cascade-box {
+        grid-template-columns: 1fr;
+      }
+
+      .cascade-level:first-child {
+        border-right: 0;
+        border-bottom: 1px solid var(--line-soft);
+      }
+
+      .tenant,
+      .tenant-btn,
+      .tenant-menu {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">福</div>
+        <div class="brand-title">企会嘉运营管理后台</div>
+      </div>
+      <nav class="menu" id="sideMenu"></nav>
+    </aside>
+
+    <header class="topbar">
+      <div class="top-left">
+        <div class="breadcrumb" id="topBreadcrumb"></div>
+      </div>
+      <div class="top-right">
+        <button class="top-btn top-icon-btn" type="button" title="消息通知" aria-label="消息通知">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 7h18s-3 0-3-7"></path>
+            <path d="M13.7 21a2 2 0 0 1-3.4 0"></path>
+          </svg>
+        </button>
+        <button class="top-btn top-icon-btn" type="button" title="帮助中心" aria-label="帮助中心">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"></circle>
+            <path d="M9.1 9a3 3 0 1 1 4.8 2.4c-1 .7-1.9 1.4-1.9 2.6"></path>
+            <path d="M12 17h.01"></path>
+          </svg>
+        </button>
+        <div class="user">
+          <div class="avatar">张</div>
+          <span>张三</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="main">
+      <div class="workspace-tabs empty" id="workspaceTabs"></div>
+      <section class="content" id="content"></section>
+    </main>
+  </div>
+
+  <script>
+    const menuGroups = [
+      { name: "首页", icon: "首", children: [] },
+      { name: "企业客户管理", icon: "企", children: ["企业列表", "企业员工管理", "企业权益管理"] },
+      { name: "供应商管理", icon: "供", children: ["供应商列表"] },
+      { name: "资源管理", icon: "资", children: ["资源列表", "资源分类", "资源日历 / 时间段", "容量 / 名额管理", "兑换券 / 券码管理"] },
+      { name: "商品管理", icon: "商", children: ["商品类目", "商品列表", "组合品列表"] },
+      { name: "活动管理", icon: "活", children: ["抢票活动", "兴趣班活动", "骑行活动", "摄影活动"] },
+      { name: "CMS", icon: "装", children: ["首页装修", "个人中心页", "活动页"] },
+      { name: "订单中心", icon: "履", children: ["订单列表", "积分商品订单", "售后订单"] },
+      { name: "投诉管理", icon: "诉", children: ["投诉列表"] },
+      { name: "财务管理", icon: "结", children: ["企业客户结算", "供应商结算", "结算单管理", "对账管理", "开票管理"] },
+      { name: "数据报表", icon: "报", children: ["经营概览", "客户报表", "供应商报表", "资源报表", "商品报表", "活动报表", "订单报表", "导出中心"] },
+      { name: "系统设置", icon: "设", children: ["账号管理", "角色权限", "操作日志", "参数配置"] }
+    ];
+
+    const tenantData = [
+      {
+        name: "强生",
+        metrics: [
+          ["今日订单数", "168", "较昨日 +12.5%", "单"],
+          ["今日销售额", "¥126,850", "较昨日 +9.8%", "额"],
+          ["待处理订单", "42", "较昨日 +6.1%", "待"],
+          ["进行中活动", "15", "较昨日 +3.4%", "活"]
+        ],
+        todos: ["42 个订单待发货", "12 个退款申请待处理", "5 个活动待审核", "8 个供应商资料待完善", "3 个结算单待确认"],
+        chart: [118, 136, 154, 148, 176, 162, 188],
+        activities: [
+          ["端午福利兑换活动", "兑换活动", "实物库存类", "2026-06-01", "2026-06-20", "进行中"],
+          ["员工生日礼品活动", "福利活动", "实物库存类", "2026-01-01", "2026-12-31", "进行中"],
+          ["羽毛球场馆抢票活动", "抢票活动", "场地预约类", "2026-06-18", "2026-06-25", "未开始"],
+          ["年度体检预约活动", "预约活动", "体检预约类", "2026-05-01", "2026-05-31", "已结束"]
+        ],
+        reminds: ["有 2 个活动将在 3 天内结束", "有 5 个商品库存低于预警值", "本月企业客户结算单已生成"]
+      },
+      {
+        name: "BMS",
+        metrics: [
+          ["今日订单数", "92", "较昨日 +8.2%", "单"],
+          ["今日销售额", "¥58,760", "较昨日 +7.6%", "额"],
+          ["待处理订单", "21", "较昨日 +4.5%", "待"],
+          ["进行中活动", "8", "较昨日 +2.1%", "活"]
+        ],
+        todos: ["21 个订单待发货", "6 个退款申请待处理", "2 个活动待审核", "4 个供应商资料待完善", "1 个结算单待确认"],
+        chart: [64, 72, 86, 81, 94, 90, 106],
+        activities: [
+          ["夏季清凉福利活动", "福利活动", "实物库存类", "2026-06-05", "2026-06-30", "进行中"],
+          ["烘焙课程报名活动", "预约活动", "课程报名类", "2026-06-12", "2026-06-28", "进行中"],
+          ["英语课程兑换活动", "兑换活动", "兑换券类", "2026-07-01", "2026-07-31", "未开始"],
+          ["中秋福利预热活动", "福利活动", "实物库存类", "2026-08-20", "2026-09-15", "未开始"]
+        ],
+        reminds: ["有 1 个活动将在 3 天内结束", "有 3 个课程名额低于预警值", "本月福利预算使用率达到 82%"]
+      }
+    ];
+
+    const flowNodes = [
+      ["企业客户", "配置企业、员工、预算、权益账户"],
+      ["供应商", "接入福利资源提供方"],
+      ["资源", "沉淀场地、课程、兑换券、体检、实物等资源"],
+      ["商品 / SKU", "包装为可售卖、可预约、可兑换的商品"],
+      ["活动", "配置福利、抢票、预约、兑换活动"],
+      ["页面 / 广告位", "配置前台展示和投放入口"],
+      ["订单 / 预约 / 兑换", "承接用户行为"],
+      ["核销 / 发货", "完成履约"],
+      ["结算 / 报表", "经营复盘和财务闭环"]
+    ];
+
+    const quickEntries = [
+      ["新增资源", "沉淀场地、课程、券码、体检、实物等资源", "资", "alert('进入新增资源页面')"],
+      ["新增商品", "绑定资源能力，配置 SKU、库存与上下架", "商", "alert('进入新增商品页面')"],
+      ["创建活动", "配置福利活动、抢票、预约与兑换规则", "活", "alert('进入创建活动页面')"],
+      ["配置广告位", "管理首页 Banner、弹窗与专题投放", "广", "alert('进入新增广告位页面')"],
+      ["页面装修", "搭建企业专属福利页面和专题页面", "装", "alert('进入页面装修页面')"],
+      ["查看数据报表", "查看经营、客户、供应商、资源与订单报表", "报", "alert('进入数据报表页面')"]
+    ];
+
+    const tablePresets = {
+      enterpriseCustomer: {
+        filters: ["企业名称", "企业状态", "合同状态", "所属行业", "客户等级", "创建时间"],
+        columns: ["操作", "企业编号", "企业名称", "企业简称", "所属行业", "企业状态", "客户等级", "员工人数", "已开通福利包数", "预算总额", "已消耗预算", "预算使用率", "合同开始时间", "合同结束时间", "客户经理", "创建时间", "更新时间"]
+      },
+      enterpriseAccount: {
+        filters: ["账号名称", "登录手机号", "所属角色", "账号状态", "创建时间"],
+        columns: ["操作", "账号编号", "账号名称", "登录手机号", "所属企业", "所属角色", "数据权限范围", "账号状态", "最近登录时间", "创建人", "创建时间", "更新时间"]
+      },
+      employeeAccount: {
+        filters: ["员工姓名", "工号", "手机号", "邮箱", "所属部门", "员工状态", "权益状态"],
+        columns: ["操作", "员工姓名", "工号", "手机号", "邮箱", "所属企业", "所属部门", "员工身份", "员工状态", "最近使用时间", "创建时间", "更新时间"]
+      },
+      benefitAccount: {
+        filters: ["权益方案名称", "权益类型", "权益状态", "有效期"],
+        columns: ["操作", "权益方案编号", "所属企业", "权益方案名称", "权益类型", "适用范围", "覆盖员工数", "权益总额度", "已分配额度", "已使用额度", "剩余额度", "使用率", "生效时间", "失效时间", "权益状态", "更新时间"]
+      },
+      budget: {
+        filters: ["预算名称", "预算周期", "预算状态", "使用率区间"],
+        columns: ["操作", "预算编号", "所属企业", "预算名称", "预算周期", "预算总额", "已消耗金额", "冻结金额", "剩余金额", "使用率", "预算状态", "预警阈值", "生效时间", "失效时间", "更新时间"]
+      },
+      customerSettlementConfig: {
+        filters: ["企业名称", "结算周期", "结算方式", "配置状态"],
+        columns: ["操作", "配置编号", "所属企业", "结算主体", "结算周期", "结算方式", "对账规则", "开票类型", "税率", "配置状态", "生效时间", "更新时间"]
+      },
+      supplier: {
+        filters: ["供应商名称", "供应商类型", "合作品类", "合作状态", "资质状态", "创建时间"],
+        columns: ["操作", "供应商编号", "供应商名称", "供应商类型", "合作品类", "联系人", "联系电话", "资质状态", "合作状态", "关联资源数", "关联商品数", "结算方式", "账期", "创建时间", "更新时间"]
+      },
+      resource: {
+        filters: ["资源名称", "资源类型", "供应商", "资源状态", "是否需要预约", "是否需要核销", "创建时间"],
+        columns: ["操作", "资源编号", "资源名称", "资源类型", "资源分类", "供应商", "履约方式", "是否需要预约", "是否需要时间段", "是否需要券码", "是否需要核销", "资源状态", "关联商品数", "创建时间", "更新时间"]
+      },
+      resourceCategory: {
+        filters: ["分类名称", "资源类型", "分类状态", "创建时间"],
+        columns: ["操作", "分类编号", "分类名称", "上级分类", "适用资源类型", "关联资源数", "分类状态", "排序", "创建时间", "更新时间"]
+      },
+      resourceType: {
+        filters: ["资源类型", "启用状态", "是否需要预约", "是否需要核销"],
+        columns: ["操作", "类型编号", "资源类型", "履约方式", "是否需要预约", "是否需要时间段", "是否需要券码", "是否需要核销", "关联资源数", "启用状态", "更新时间"]
+      },
+      resourceCalendar: {
+        filters: ["资源名称", "资源类型", "可预约日期", "时间段状态", "名额状态"],
+        columns: ["操作", "时间段编号", "资源名称", "资源类型", "可预约日期", "开始时间", "结束时间", "总容量 / 名额", "已预约 / 已兑换", "剩余容量 / 名额", "时间段状态", "是否可预约", "更新时间"]
+      },
+      resourceCapacity: {
+        filters: ["资源名称", "资源类型", "容量状态", "日期范围"],
+        columns: ["操作", "容量编号", "资源名称", "资源类型", "容量类型", "总容量", "已占用", "已核销", "剩余容量", "预警阈值", "容量状态", "更新时间"]
+      },
+      resourceCoupon: {
+        filters: ["券码名称", "券码类型", "发放状态", "使用状态", "有效期"],
+        columns: ["操作", "券码编号", "券码名称", "资源名称", "券码类型", "券码总数", "已发放数", "已使用数", "未使用数", "有效期开始", "有效期结束", "发放状态", "使用状态", "更新时间"]
+      },
+      verifyRule: {
+        filters: ["规则名称", "资源类型", "核销方式", "规则状态"],
+        columns: ["操作", "规则编号", "规则名称", "适用资源类型", "核销方式", "核销凭证", "是否允许提前核销", "是否允许过期核销", "核销有效期", "规则状态", "创建时间", "更新时间"]
+      },
+      resourceShelf: {
+        filters: ["资源名称", "资源类型", "上下架状态", "操作时间"],
+        columns: ["操作", "资源编号", "资源名称", "资源类型", "供应商", "当前状态", "上架时间", "下架时间", "操作人", "更新时间"]
+      },
+      resourceAudit: {
+        filters: ["资源名称", "资源类型", "审核状态", "提交时间"],
+        columns: ["操作", "审核编号", "资源名称", "资源类型", "供应商", "提交人", "审核状态", "审核意见", "提交时间", "审核时间", "更新时间"]
+      },
+      product: {
+        filters: ["商品名称", "商品类型", "商品类目", "绑定资源类型", "商品状态", "库存状态", "创建时间"],
+        columns: ["操作", "商品编号", "商品名称", "所属企业", "商品类型", "商品类目", "绑定资源名称", "绑定资源类型", "SKU 数量", "销售价 / 权益价", "总库存 / 总名额", "已售 / 已预约", "剩余库存", "商品状态", "上架时间", "创建时间", "更新时间"]
+      },
+      productCategory: {
+        filters: ["类目名称", "父级类目", "类目状态", "创建时间"],
+        columns: ["操作", "类目编号", "类目名称", "父级类目", "类目层级", "关联商品数", "类目状态", "排序", "创建时间", "更新时间"]
+      },
+      activity: {
+        filters: ["活动名称", "活动类型", "活动状态", "关联资源类型", "开始时间", "结束时间"],
+        columns: ["操作", "活动编号", "活动名称", "所属企业", "活动类型", "关联商品数", "关联资源类型", "活动批次数", "参与员工范围", "每人限制", "活动库存 / 名额", "已参与人数", "已下单 / 已预约", "活动状态", "开始时间", "结束时间", "创建时间", "更新时间"]
+      },
+      activityBatch: {
+        filters: ["活动名称", "批次名称", "批次状态", "投放时间"],
+        columns: ["操作", "批次编号", "所属企业", "活动名称", "批次名称", "投放商品数", "批次库存 / 名额", "已领取 / 已预约", "剩余库存 / 名额", "参与规则", "批次状态", "投放开始时间", "投放结束时间", "更新时间"]
+      },
+      activityRule: {
+        filters: ["活动名称", "活动类型", "活动状态"],
+        columns: ["操作", "活动编号", "所属企业", "活动名称", "活动类型", "员工范围", "每人限购 / 限兑", "是否需要审核", "是否允许候补", "是否支持退款", "活动状态", "创建时间", "更新时间"]
+      },
+      activityReport: {
+        filters: ["数据周期", "活动名称", "活动类型", "时间范围"],
+        columns: ["操作", "看板编号", "所属企业", "活动名称", "活动类型", "参与人数", "下单 / 预约数", "核销数", "转化率", "退款率", "TOP 商品", "TOP 资源", "更新时间"]
+      },
+      cms: {
+        filters: ["页面名称", "页面类型", "发布状态", "投放企业", "更新时间"],
+        columns: ["操作", "页面编号", "页面名称", "所属企业", "页面类型", "页面模板", "组件数量", "关联活动数", "发布状态", "投放范围", "PV", "UV", "点击次数", "点击率", "最近发布时间", "更新时间"]
+      },
+      advertisement: {
+        filters: ["广告位名称", "广告位类型", "投放状态", "投放企业", "投放时间"],
+        columns: ["操作", "广告位编号", "广告位名称", "所属企业", "广告位类型", "展示位置", "关联页面", "关联活动", "投放范围", "展示规则", "投放状态", "开始时间", "结束时间", "曝光量", "点击量", "点击率", "更新时间"]
+      },
+      order: {
+        filters: ["订单编号", "员工姓名 / 手机号", "订单类型", "订单状态", "履约状态", "售后状态", "下单时间"],
+        columns: ["操作", "订单编号", "所属企业", "员工姓名", "手机号", "订单类型", "商品名称", "关联资源", "预约日期", "预约时间段", "订单金额 / 权益金额", "支付状态", "订单状态", "履约状态", "核销状态", "售后状态", "下单时间", "支付时间", "核销时间", "更新时间"],
+        tabs: ["预约中", "预定成功", "预约失败", "已完成", "已取消"]
+      },
+      complaint: {
+        filters: ["投诉单号", "订单编号", "投诉人", "手机号", "投诉类型", "投诉来源", "投诉状态", "责任归属", "投诉时间"],
+        columns: ["操作", "投诉单号", "所属企业", "投诉人", "手机号", "投诉来源", "投诉类型", "投诉对象", "关联订单编号", "关联商品", "投诉内容", "投诉等级", "责任归属", "处理人", "投诉状态", "SLA 状态", "投诉时间", "最近处理时间", "更新时间"]
+      },
+      complaintTodo: {
+        filters: ["投诉单号", "投诉类型", "投诉等级", "SLA 状态", "责任归属", "处理人"],
+        columns: ["操作", "投诉单号", "所属企业", "投诉人", "投诉类型", "投诉对象", "投诉等级", "责任归属", "当前处理节点", "处理人", "剩余处理时长", "SLA 状态", "投诉状态", "投诉时间", "更新时间"]
+      },
+      complaintCategory: {
+        filters: ["分类名称", "适用来源", "分类状态", "创建时间"],
+        columns: ["操作", "分类编号", "分类名称", "上级分类", "适用来源", "责任归属", "默认优先级", "关联投诉数", "分类状态", "排序", "创建时间", "更新时间"]
+      },
+      complaintRule: {
+        filters: ["规则名称", "投诉类型", "责任归属", "规则状态"],
+        columns: ["操作", "规则编号", "规则名称", "适用投诉类型", "投诉来源", "责任归属", "默认处理人", "SLA 时长", "超时提醒", "自动分派", "规则状态", "创建时间", "更新时间"]
+      },
+      complaintReport: {
+        filters: ["数据周期", "企业名称", "投诉类型", "责任归属", "时间范围"],
+        columns: ["操作", "数据编号", "所属企业", "统计日期", "投诉总数", "待处理数", "已完结数", "超时数", "完结率", "超时率", "TOP 投诉类型", "TOP 责任归属", "平均处理时长", "更新时间"]
+      },
+      settlement: {
+        filters: ["结算单号", "结算对象", "结算类型", "结算状态", "结算周期", "生成时间"],
+        columns: ["操作", "结算单号", "所属企业", "结算对象", "结算类型", "结算周期", "订单数量", "核销数量", "应结算金额", "调整金额", "实结算金额", "对账状态", "开票状态", "结算状态", "生成时间", "确认时间", "更新时间"]
+      },
+      report: {
+        filters: ["数据周期", "企业名称", "业务类型", "活动名称", "商品名称", "时间范围"],
+        columns: ["操作", "数据编号", "所属企业", "统计日期", "业务类型", "订单数", "GMV / 消耗金额", "参与员工数", "预算使用率", "活动参与率", "核销率", "退款率", "TOP 商品", "TOP 资源", "更新时间"]
+      },
+      systemAccount: {
+        filters: ["账号名称", "登录手机号", "所属角色", "账号状态", "创建时间"],
+        columns: ["操作", "账号编号", "账号名称", "登录手机号", "所属角色", "授权企业数", "数据权限范围", "账号状态", "最近登录时间", "创建时间", "更新时间"]
+      },
+      rolePermission: {
+        filters: ["角色名称", "角色状态", "创建时间"],
+        columns: ["操作", "角色编号", "角色名称", "角色说明", "授权菜单数", "授权功能数", "数据权限类型", "角色状态", "创建时间", "更新时间"]
+      },
+      dataPermission: {
+        filters: ["账号名称", "企业名称", "权限类型", "权限状态"],
+        columns: ["操作", "权限编号", "账号名称", "所属角色", "授权企业", "数据范围", "可查看模块", "可操作功能", "权限状态", "生效时间", "更新时间"]
+      },
+      operationLog: {
+        filters: ["操作人", "操作模块", "操作类型", "操作时间"],
+        columns: ["操作", "日志编号", "操作人", "所属企业", "操作模块", "操作类型", "操作对象", "操作内容", "操作结果", "IP 地址", "操作时间"]
+      },
+      systemParam: {
+        filters: ["参数名称", "参数类型", "启用状态", "更新时间"],
+        columns: ["操作", "参数编号", "参数名称", "参数类型", "参数值", "适用企业", "启用状态", "更新人", "更新时间"]
+      },
+      todo: {
+        filters: ["待办类型", "优先级", "处理状态", "创建时间"],
+        columns: ["操作", "待办编号", "所属企业", "待办类型", "待办内容", "关联业务", "优先级", "处理状态", "负责人", "创建时间", "更新时间"]
+      },
+      notification: {
+        filters: ["消息标题", "消息类型", "阅读状态", "发送时间"],
+        columns: ["操作", "消息编号", "所属企业", "消息标题", "消息类型", "触达对象", "阅读状态", "发送时间", "更新时间"]
+      }
+    };
+
+    const pagePresetMap = {
+      "企业客户管理>企业列表": "enterpriseCustomer",
+      "企业客户管理>企业员工管理": "employeeAccount",
+      "企业客户管理>企业权益管理": "benefitAccount",
+      "资源管理>资源分类": "resourceCategory",
+      "资源管理>资源日历 / 时间段": "resourceCalendar",
+      "资源管理>容量 / 名额管理": "resourceCapacity",
+      "资源管理>兑换券 / 券码管理": "resourceCoupon",
+      "商品管理>商品类目": "productCategory",
+      "商品管理>组合品列表": "product",
+      "活动管理>抢票活动": "activityRule",
+      "活动管理>兴趣班活动": "activity",
+      "活动管理>骑行活动": "activity",
+      "活动管理>摄影活动": "activity",
+      "投诉管理>投诉列表": "complaint",
+      "系统设置>账号管理": "systemAccount",
+      "系统设置>角色权限": "rolePermission",
+      "系统设置>操作日志": "operationLog",
+      "系统设置>参数配置": "systemParam"
+    };
+
+    const groupPresetMap = {
+      "供应商管理": "supplier",
+      "资源管理": "resource",
+      "商品管理": "product",
+      "活动管理": "activity",
+      "CMS": "cms",
+      "订单中心": "order",
+      "投诉管理": "complaint",
+      "财务管理": "settlement",
+      "数据报表": "report"
+    };
+
+    const sample = {
+      employees: ["李娜", "王磊", "陈晨", "赵敏", "周航"],
+      managers: ["刘经理", "何经理", "孙经理", "唐经理", "高经理"],
+      departments: ["市场部", "研发部", "人力资源部", "财务部", "销售部"],
+      resources: ["羽毛球场地预约", "烘焙课程报名", "英语课程兑换券", "体检套餐预约", "节日实物福利"],
+      resourceTypes: ["场地预约类", "课程报名类", "兑换券类", "体检预约类", "实物库存类"],
+      suppliers: ["悦动场馆服务", "有味课程中心", "朗学教育", "康检健康", "云仓优选"],
+      products: ["羽毛球预约商品", "烘焙活动商品", "英语课程商品", "体检套餐商品", "端午实物福利包"],
+      activities: ["端午福利兑换活动", "羽毛球场馆抢票活动", "烘焙课程报名活动", "英语课程兑换活动", "年度体检预约活动"],
+      pages: ["企业福利首页", "端午福利专题页", "健康关怀专区", "运动场馆预约页", "新人礼包专题页"],
+      ads: ["首页顶部 Banner", "福利专区弹窗", "活动列表腰封", "商品详情推荐位", "预约入口广告位"],
+      roles: ["超级管理员", "运营管理员", "客服专员", "财务管理员", "只读观察员"]
+    };
+
+    let activeOrderTab = "预约中";
+    let activeEmployeeDetailTab = "权益详情";
+    let activeEmployeeBenefitType = "运动";
+    let activeEmployeeAssetTab = "积分";
+    let activeOrderDetailTab = "配送信息";
+    let activeDataPermissionMode = "enterprise";
+    let currentOrderDetailIndex = 0;
+    let currentEmployeeDetailIndex = 0;
+    let openedTabs = [];
+    let categoryExpandedKeys = new Set([
+      "运动健康",
+      "运动健康>场馆预约",
+      "运动健康>健康体检",
+      "课程学习",
+      "课程学习>兴趣课程",
+      "节日福利",
+      "节日福利>福利礼包"
+    ]);
+
+    let currentTenantIndex = 0;
+    let activeGroupIndex = 0;
+    let activeChildIndex = -1;
+    const expandedGroups = new Set();
+
+    function currentTenant() {
+      return tenantData[currentTenantIndex];
+    }
+
+    function toggleGroup(index) {
+      if (menuGroups[index].children.length === 0) {
+        selectMenu(index, -1);
+        return;
+      }
+      if (expandedGroups.has(index)) {
+        expandedGroups.delete(index);
+      } else {
+        expandedGroups.add(index);
+      }
+      renderMenu();
+    }
+
+    function selectMenu(groupIndex, childIndex) {
+      activeGroupIndex = groupIndex;
+      activeChildIndex = childIndex;
+      expandedGroups.add(groupIndex);
+      if (childIndex >= 0) {
+        addWorkspaceTab(groupIndex, childIndex);
+      }
+      render();
+    }
+
+    function workspaceTabKey(groupIndex, childIndex) {
+      return `${groupIndex}-${childIndex}`;
+    }
+
+    function addWorkspaceTab(groupIndex, childIndex) {
+      const group = menuGroups[groupIndex];
+      const child = group.children[childIndex];
+      if (!child) return;
+      const key = workspaceTabKey(groupIndex, childIndex);
+      if (!openedTabs.some(tab => tab.key === key)) {
+        openedTabs.push({
+          key,
+          groupIndex,
+          childIndex,
+          groupName: group.name,
+          childName: child
+        });
+      }
+    }
+
+    function selectWorkspaceTab(key) {
+      const tab = openedTabs.find(item => item.key === key);
+      if (!tab) return;
+      activeGroupIndex = tab.groupIndex;
+      activeChildIndex = tab.childIndex;
+      expandedGroups.add(tab.groupIndex);
+      render();
+    }
+
+    function closeWorkspaceTab(event, key) {
+      event.stopPropagation();
+      const closingIndex = openedTabs.findIndex(tab => tab.key === key);
+      if (closingIndex < 0) return;
+      const closing = openedTabs[closingIndex];
+      const wasActive = activeGroupIndex === closing.groupIndex && activeChildIndex === closing.childIndex;
+      openedTabs.splice(closingIndex, 1);
+      if (wasActive) {
+        const nextTab = openedTabs[Math.max(0, closingIndex - 1)] || openedTabs[0];
+        if (nextTab) {
+          activeGroupIndex = nextTab.groupIndex;
+          activeChildIndex = nextTab.childIndex;
+          expandedGroups.add(nextTab.groupIndex);
+        } else {
+          activeGroupIndex = 0;
+          activeChildIndex = -1;
+        }
+      }
+      render();
+    }
+
+    function breadcrumbText() {
+      const group = menuGroups[activeGroupIndex];
+      const child = group.children[activeChildIndex];
+      return child ? `${group.name} / ${child}` : group.name;
+    }
+
+    function menuIconSvg(name) {
+      const icons = {
+        "首页": '<svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"></path><path d="M5 10v10h14V10"></path><path d="M9 20v-6h6v6"></path></svg>',
+        "企业客户管理": '<svg viewBox="0 0 24 24"><path d="M4 21V7l8-4 8 4v14"></path><path d="M9 21v-6h6v6"></path><path d="M8 9h.01"></path><path d="M12 9h.01"></path><path d="M16 9h.01"></path></svg>',
+        "供应商管理": '<svg viewBox="0 0 24 24"><path d="M3 7h18"></path><path d="M5 7v14h14V7"></path><path d="M8 7V4h8v3"></path><path d="M8 12h8"></path></svg>',
+        "资源管理": '<svg viewBox="0 0 24 24"><path d="M4 5h16v14H4z"></path><path d="M4 10h16"></path><path d="M9 19v-9"></path></svg>',
+        "商品管理": '<svg viewBox="0 0 24 24"><path d="M6 8h12l-1 13H7z"></path><path d="M9 8a3 3 0 0 1 6 0"></path></svg>',
+        "活动管理": '<svg viewBox="0 0 24 24"><path d="M7 3v4"></path><path d="M17 3v4"></path><path d="M4 9h16"></path><rect x="4" y="5" width="16" height="16" rx="2"></rect></svg>',
+        "CMS": '<svg viewBox="0 0 24 24"><path d="M4 5h16v14H4z"></path><path d="M4 10h16"></path><path d="M9 14h6"></path></svg>',
+        "页面装修": '<svg viewBox="0 0 24 24"><path d="M4 5h16v14H4z"></path><path d="M4 10h16"></path><path d="M9 14h6"></path></svg>',
+        "广告位管理": '<svg viewBox="0 0 24 24"><path d="M4 7h12v10H4z"></path><path d="M16 10l4-2v8l-4-2"></path></svg>',
+        "订单中心": '<svg viewBox="0 0 24 24"><path d="M6 3h12v18H6z"></path><path d="M9 8h6"></path><path d="M9 12h6"></path><path d="M9 16h3"></path></svg>',
+        "订单履约": '<svg viewBox="0 0 24 24"><path d="M6 3h12v18H6z"></path><path d="M9 8h6"></path><path d="M9 12h6"></path><path d="M9 16h3"></path></svg>',
+        "投诉管理": '<svg viewBox="0 0 24 24"><path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4z"></path><path d="M8 8h8"></path><path d="M8 12h5"></path></svg>',
+        "财务管理": '<svg viewBox="0 0 24 24"><path d="M4 6h16v12H4z"></path><path d="M4 10h16"></path><path d="M8 14h4"></path></svg>',
+        "结算管理": '<svg viewBox="0 0 24 24"><path d="M4 6h16v12H4z"></path><path d="M4 10h16"></path><path d="M8 14h4"></path></svg>',
+        "数据报表": '<svg viewBox="0 0 24 24"><path d="M4 19V5"></path><path d="M4 19h16"></path><path d="M8 16v-5"></path><path d="M12 16V8"></path><path d="M16 16v-3"></path></svg>',
+        "系统设置": '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a8 8 0 0 0 0-6"></path><path d="M4.6 9a8 8 0 0 0 0 6"></path><path d="M8 4.8a8 8 0 0 1 8 0"></path><path d="M16 19.2a8 8 0 0 1-8 0"></path></svg>'
+      };
+      return icons[name] || '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"></circle></svg>';
+    }
+
+    function renderMenu() {
+      const sideMenu = document.getElementById("sideMenu");
+      sideMenu.innerHTML = menuGroups.map((group, groupIndex) => {
+        const isOpen = expandedGroups.has(groupIndex);
+        const isActiveGroup = activeGroupIndex === groupIndex;
+        const hasChildren = group.children.length > 0;
+        const children = group.children.map((child, childIndex) => `
+          <button class="submenu-item ${isActiveGroup && activeChildIndex === childIndex ? "active" : ""}" type="button" onclick="selectMenu(${groupIndex}, ${childIndex})">
+            ${child}
+          </button>
+        `).join("");
+
+        return `
+          <div class="menu-group ${isOpen ? "open" : ""}">
+            <button class="menu-main ${isActiveGroup ? "active" : ""}" type="button" onclick="toggleGroup(${groupIndex})">
+              <span class="menu-icon">${menuIconSvg(group.name)}</span>
+              <span class="menu-label">${group.name}</span>
+              ${hasChildren ? '<span class="menu-arrow">></span>' : ""}
+            </button>
+            ${hasChildren ? `<div class="submenu">${children}</div>` : ""}
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderTopBreadcrumb() {
+      const group = menuGroups[activeGroupIndex];
+      const child = group.children[activeChildIndex];
+      document.getElementById("topBreadcrumb").innerHTML = child ? `<span>${group.name}</span> / <span>${child}</span>` : `<span>${group.name}</span>`;
+    }
+
+    function renderWorkspaceTabs() {
+      const tabsEl = document.getElementById("workspaceTabs");
+      if (!tabsEl) return;
+      if (!openedTabs.length) {
+        tabsEl.className = "workspace-tabs empty";
+        tabsEl.innerHTML = "";
+        return;
+      }
+      tabsEl.className = "workspace-tabs";
+      tabsEl.innerHTML = openedTabs.map(tab => {
+        const isActive = activeGroupIndex === tab.groupIndex && activeChildIndex === tab.childIndex;
+        return `
+          <button class="workspace-tab ${isActive ? "active" : ""}" type="button" title="${tab.groupName} / ${tab.childName}" onclick="selectWorkspaceTab('${tab.key}')">
+            <span class="workspace-tab-label">${tab.childName}</span>
+            <span class="workspace-tab-close" role="button" aria-label="关闭${tab.childName}" onclick="closeWorkspaceTab(event, '${tab.key}')">×</span>
+          </button>
+        `;
+      }).join("");
+    }
+
+    function statusClass(status) {
+      if (["进行中", "上架中", "销售中", "已启用", "已完成", "合作中", "已认证", "已发布", "已支付", "已核销", "已发货", "已结算", "已确认", "已发放", "已使用", "已读", "生效中", "正常", "成功", "是"].includes(status)) return "running";
+      if (["未开始", "未生效", "待审核", "待上架", "库存预警", "名额预警", "待处理", "处理中", "待补充", "待确认", "待支付", "待预约", "待核销", "待发货", "售后中", "部分使用", "未读", "待开票", "即将超时", "否"].includes(status)) return "pending";
+      if (["启用", "有效", "可预约", "通过"].includes(status)) return "success";
+      return "ended";
+    }
+
+    function pageButtonName(groupName, childName) {
+      if (childName === "企业员工管理") return "新增企业员工";
+      if (groupName === "系统设置" && childName === "账号管理") return "新增账号";
+      if (groupName.includes("投诉")) {
+        return "新增投诉";
+      }
+      if (groupName.includes("资源")) return "新增资源";
+      if (groupName.includes("商品")) return "新增商品";
+      if (groupName.includes("活动")) return "创建活动";
+      if (groupName.includes("广告")) return "新增广告位";
+      if (groupName.includes("供应商")) return "新增供应商";
+      if (groupName.includes("企业客户")) return "新增企业";
+      if (childName.includes("新增")) return childName;
+      return "新增";
+    }
+
+    function alertForButton(name) {
+      if (name.includes("资源")) return "进入新增资源页面";
+      if (name.includes("商品")) return "进入新增商品页面";
+      if (name.includes("活动") || name.includes("创建")) return "进入创建活动页面";
+      if (name.includes("广告")) return "进入新增广告位页面";
+      if (name.includes("供应商")) return "进入新增供应商页面";
+      if (name.includes("投诉")) return "进入新增投诉页面";
+      if (name.includes("账号")) return "进入新增账号页面";
+      if (name.includes("企业员工")) return "进入新增企业员工页面";
+      if (name.includes("企业")) return "进入新增企业页面";
+      return "进入新增页面";
+    }
+
+    function handlePrimaryAction(name) {
+      if (name === "新增企业") {
+        renderCustomerCreatePage();
+        return;
+      }
+      if (name === "新增企业员工") {
+        renderEmployeeCreatePage();
+        return;
+      }
+      if (name === "新增账号") {
+        renderSystemAccountCreatePage();
+        return;
+      }
+      alert(alertForButton(name));
+    }
+
+    function todayText() {
+      return new Date().toLocaleDateString("zh-CN", {
+        year: "numeric",
+        month: "long",
+        day: "numeric",
+        weekday: "long"
+      });
+    }
+
+    function renderPageHead(title, subtitle, buttons, showDate = true) {
+      const actions = `
+        ${showDate ? `<span class="date-pill">${todayText()}</span>` : ""}
+        ${buttons || ""}
+      `;
+      return `
+        <div class="page-head">
+          <div class="page-title">
+            <h1>${title}</h1>
+            ${subtitle ? `<p>${subtitle}</p>` : ""}
+          </div>
+          ${actions.trim() ? `<div class="page-actions">${actions}</div>` : ""}
+        </div>
+      `;
+    }
+
+    function metricIcon(name) {
+      const icons = {
+        "今日订单数": '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h9l5 5v15H6z"></path><path d="M14 2v6h6"></path><path d="M9 13h6"></path><path d="M9 17h4"></path></svg>',
+        "今日销售额": '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20"></path><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7H14a3.5 3.5 0 0 1 0 7H6"></path></svg>',
+        "待处理订单": '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v6l4 2"></path></svg>',
+        "进行中活动": '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 2v4"></path><path d="M16 2v4"></path><path d="M3 10h18"></path><rect x="3" y="4" width="18" height="18" rx="2"></rect><path d="M8 15h3"></path><path d="M13 15h3"></path></svg>'
+      };
+      return icons[name] || '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5"></path><path d="M4 19h16"></path><path d="M8 15l3-3 3 2 5-6"></path></svg>';
+    }
+
+    function renderMetrics() {
+      return `
+        <div class="metric-grid">
+          ${currentTenant().metrics.map(item => `
+            <div class="card metric-card">
+              <div class="metric-head">
+                <span>${item[0]}</span>
+                <div class="metric-icon">${metricIcon(item[0])}</div>
+              </div>
+              <div class="metric-value">${item[1]}</div>
+              <div class="metric-change ${metricChangeClass(item[2])}">${item[2]}</div>
+            </div>
+          `).join("")}
+        </div>
+      `;
+    }
+
+    function metricChangeClass(text) {
+      if (text.includes("+") || text.includes("上涨") || text.includes("增长")) return "up";
+      if (text.includes("-") || text.includes("下跌") || text.includes("下降")) return "down";
+      return "flat";
+    }
+
+    function renderTodos() {
+      return `
+        <section class="card home-panel">
+          <div class="section-title">
+            <span>待办事项</span>
+            <span class="section-sub">待处理 ${currentTenant().todos.length} 项</span>
+          </div>
+          <div class="todo-list">
+            ${currentTenant().todos.map(item => `
+              <div class="todo">
+                <span class="todo-left"><span class="dot"></span>${item}</span>
+                <button class="small-btn" type="button" onclick="alert('跳转到处理页面')">去处理</button>
+              </div>
+            `).join("")}
+          </div>
+        </section>
+      `;
+    }
+
+    function renderQuickEntries() {
+      return `
+        <section class="card home-panel">
+          <div class="section-title">
+            <span>快捷入口</span>
+            <button class="section-icon-action" type="button" title="编辑快捷入口" aria-label="编辑快捷入口" onclick="alert('进入快捷入口编辑')">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 20h9"></path>
+                <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"></path>
+              </svg>
+            </button>
+          </div>
+          <div class="quick-grid">
+            ${quickEntries.map(item => `
+              <div class="quick-item" onclick="${item[3]}">
+                <div class="quick-title">${item[0]}</div>
+                <div class="quick-desc">${item[1]}</div>
+              </div>
+            `).join("")}
+          </div>
+        </section>
+      `;
+    }
+
+    function renderHome() {
+      document.getElementById("content").innerHTML = `
+        ${renderPageHead(
+          "工作台总览",
+          "",
+          ""
+        )}
+        ${renderMetrics()}
+        <div class="dashboard-grid">
+          <div class="left-stack">
+            ${renderQuickEntries()}
+          </div>
+          <div class="right-stack">
+            ${renderTodos()}
+          </div>
+        </div>
+      `;
+    }
+
+    function getPageConfig(groupName, childName) {
+      const key = pagePresetMap[`${groupName}>${childName}`] || groupPresetMap[groupName] || "todo";
+      const preset = tablePresets[key];
+      const noCompanyConcept = groupName === "供应商管理" || groupName === "资源管理";
+      const filters = noCompanyConcept || preset.filters.includes("所属企业") ? [...preset.filters] : ["所属企业", ...preset.filters];
+      const columns = noCompanyConcept || preset.columns.includes("所属企业")
+        ? [...preset.columns]
+        : [preset.columns[0], "所属企业", ...preset.columns.slice(1)];
+      return { key, ...preset, filters, columns };
+    }
+
+    function renderFilterControl(label, index) {
+      const isDate = /(时间|日期|有效期|周期|范围|区间)/.test(label) && !/(类型|状态|方式)/.test(label);
+      const isSelect = /(状态|类型|方式|等级|行业|角色|品类|周期|范围|权限|来源|责任归属|SLA)/.test(label) && !isDate;
+      if (label === "订单状态") {
+        return `
+          <select class="select" aria-label="${label}">
+            <option>全部${label}</option>
+            <option>预约中</option>
+            <option>预定成功</option>
+            <option>预约失败</option>
+            <option>已完成</option>
+            <option>已取消</option>
+          </select>
+        `;
+      }
+      if (isSelect) {
+        return `
+          <select class="select" aria-label="${label}">
+            <option>全部${label}</option>
+            <option>${filterOption(label, 0)}</option>
+            <option>${filterOption(label, 1)}</option>
+            <option>${filterOption(label, 2)}</option>
+          </select>
+        `;
+      }
+      return `<input class="field" aria-label="${label}" placeholder="${isDate ? "请选择" : "请输入"}${label}" />`;
+    }
+
+    function filterOption(label, index) {
+      if (label.includes("投诉类型")) return ["履约问题", "商品问题", "退款问题"][index];
+      if (label.includes("投诉来源")) return ["订单详情", "小程序个人中心", "客服录入"][index];
+      if (label.includes("责任归属")) return ["平台运营", "供应商履约", "客服处理"][index];
+      if (label.includes("SLA")) return ["正常", "即将超时", "已超时"][index];
+      const options = {
+        "状态": ["正常", "待处理", "已结束"],
+        "类型": ["福利活动", "预约活动", "兑换活动"],
+        "方式": ["月结", "按单结算", "预充值"],
+        "等级": ["KA客户", "重点客户", "普通客户"],
+        "行业": ["医药健康", "互联网科技", "制造业"],
+        "角色": ["运营管理员", "客服专员", "财务管理员"],
+        "品类": ["场地预约", "课程报名", "实物福利"],
+        "周期": ["月度", "季度", "年度"],
+        "范围": ["全员", "指定部门", "指定员工"],
+        "权限": ["当前企业", "多企业", "全部数据"]
+      };
+      const key = Object.keys(options).find(item => label.includes(item));
+      return options[key || "状态"][index];
+    }
+
+    function renderFilters(config) {
+      return `
+        <section class="card filter-card">
+          <div class="filter-grid">
+            ${config.filters.map((label, index) => `
+              <label class="filter-item">
+                <span class="filter-label">${label}</span>
+                ${renderFilterControl(label, index)}
+              </label>
+            `).join("")}
+          </div>
+          <div class="filter-actions">
+            <button class="btn primary" type="button" onclick="alert('按当前筛选条件查询')">查询</button>
+            <button class="btn" type="button" onclick="alert('已重置筛选条件')">重置</button>
+            <button class="btn" type="button" onclick="alert('导出当前列表数据')">导出</button>
+          </div>
+        </section>
+      `;
+    }
+
+    function selectOrderTab(tab) {
+      activeOrderTab = tab;
+      renderContent();
+    }
+
+    function renderStatusTabs(config, groupName, childName) {
+      if (!config.tabs || groupName !== "订单中心" || childName !== "订单列表") return "";
+      const counts = {
+        "预约中": 24,
+        "预定成功": 46,
+        "预约失败": 8,
+        "已完成": 118,
+        "已取消": 12
+      };
+      return `
+        <div class="status-tabs">
+          ${config.tabs.map(tab => `
+            <button class="status-tab ${activeOrderTab === tab ? "active" : ""}" type="button" onclick="selectOrderTab('${tab}')">
+              <span>${tab}</span>
+              <span class="status-count">${counts[tab]}</span>
+            </button>
+          `).join("")}
+        </div>
+      `;
+    }
+
+    function codePrefix(column, groupName) {
+      if (column.includes("订单")) return "ORD";
+      if (column.includes("投诉")) return "CMP";
+      if (column.includes("结算")) return "SET";
+      if (column.includes("企业")) return "ENT";
+      if (column.includes("账号")) return "ACC";
+      if (column.includes("员工")) return "EMP";
+      if (column.includes("权益")) return "BEN";
+      if (column.includes("预算")) return "BUD";
+      if (column.includes("配置")) return "CFG";
+      if (column.includes("供应商")) return "SUP";
+      if (column.includes("资源")) return "RES";
+      if (column.includes("时间段")) return "TS";
+      if (column.includes("容量")) return "CAP";
+      if (column.includes("券码")) return "CPN";
+      if (column.includes("规则")) return "RUL";
+      if (column.includes("商品")) return "SPU";
+      if (column.includes("类目")) return "CAT";
+      if (column.includes("活动")) return "ACT";
+      if (column.includes("批次")) return "BAT";
+      if (column.includes("页面")) return "PAGE";
+      if (column.includes("广告")) return "AD";
+      if (column.includes("数据")) return "DATA";
+      if (column.includes("日志")) return "LOG";
+      if (column.includes("权限")) return "PER";
+      if (column.includes("角色")) return "ROLE";
+      if (column.includes("参数")) return "PAR";
+      if (column.includes("分类")) return "CAT";
+      if (column.includes("审核")) return "AUD";
+      if (groupName.includes("订单")) return "ORD";
+      return "NO";
+    }
+
+    function codeValue(column, index, groupName) {
+      return `${codePrefix(column, groupName)}202606${String(index + 1).padStart(3, "0")}`;
+    }
+
+    function dateValue(index, dayOffset = 0) {
+      return `2026-06-${String(13 - index + dayOffset).padStart(2, "0")}`;
+    }
+
+    function timeValue(index, minute = 20) {
+      return `${dateValue(index)} 10:${String(minute + index * 3).padStart(2, "0")}`;
+    }
+
+    function amountValue(base, index) {
+      return `¥${(base + index * 8680).toLocaleString("zh-CN")}`;
+    }
+
+    function statusValue(column, index) {
+      const pick = (items) => items[index % items.length];
+      if (column.includes("企业状态")) return pick(["合作中", "合作中", "停用"]);
+      if (column.includes("合同状态")) return pick(["履约中", "即将到期", "已结束"]);
+      if (column.includes("白名单状态")) return pick(["已加入", "待加入", "已移除"]);
+      if (column.includes("账号状态") || column === "状态" || column.includes("启用状态") || column.includes("配置状态")) return pick(["已启用", "已启用", "停用"]);
+      if (column.includes("员工状态")) return pick(["在职", "在职", "离职"]);
+      if (column.includes("权益状态")) return pick(["生效中", "未生效", "已失效"]);
+      if (column.includes("使用状态")) return pick(["已使用", "部分使用", "未使用"]);
+      if (column.includes("发放状态")) return pick(["已发放", "待发放", "已失效"]);
+      if (column.includes("预算状态")) return pick(["有效", "预警", "已失效"]);
+      if (column.includes("资质状态")) return pick(["已认证", "待补充", "已认证"]);
+      if (column.includes("合作状态")) return pick(["合作中", "待签约", "已暂停"]);
+      if (column.includes("资源状态") || column.includes("当前状态") || column.includes("上下架状态")) return pick(["上架中", "待审核", "已下架"]);
+      if (column.includes("分类状态") || column.includes("规则状态") || column.includes("发布状态") || column.includes("投放状态")) return pick(["已启用", "待审核", "已停用"]);
+      if (column.includes("时间段状态")) return pick(["可预约", "名额预警", "已结束"]);
+      if (column.includes("名额状态") || column.includes("容量状态") || column.includes("库存状态")) return pick(["正常", "名额预警", "已满"]);
+      if (column.includes("审核状态")) return pick(["通过", "待审核", "驳回"]);
+      if (column.includes("商品状态")) return pick(["销售中", "待上架", "已下架"]);
+      if (column.includes("活动状态")) return pick(["进行中", "未开始", "已结束"]);
+      if (column.includes("批次状态")) return pick(["投放中", "未开始", "已结束"]);
+      if (column.includes("支付状态")) return pick(["已支付", "无需支付", "已退款"]);
+      if (column.includes("订单状态")) return activeOrderTab;
+      if (column.includes("履约状态")) {
+        const map = { "预约中": "待确认", "预定成功": "待履约", "预约失败": "无需履约", "已完成": "已完成", "已取消": "已取消" };
+        return map[activeOrderTab] || "待确认";
+      }
+      if (column.includes("核销状态")) {
+        const map = { "预约中": "待核销", "预定成功": "待核销", "预约失败": "无需核销", "已完成": "已核销", "已取消": "已取消" };
+        return map[activeOrderTab] || "待核销";
+      }
+      if (column.includes("售后状态")) {
+        const map = { "预约中": "无售后", "预定成功": "无售后", "预约失败": "无售后", "已完成": "无售后", "已取消": "已关闭" };
+        return map[activeOrderTab] || "无售后";
+      }
+      if (column.includes("投诉状态")) return pick(["待处理", "处理中", "已完成", "已关闭"]);
+      if (column.includes("SLA 状态")) return pick(["正常", "即将超时", "已超时"]);
+      if (column.includes("对账状态")) return pick(["已确认", "待确认", "异常"]);
+      if (column.includes("开票状态")) return pick(["已开票", "待开票", "无需开票"]);
+      if (column.includes("结算状态")) return pick(["已结算", "待确认", "已作废"]);
+      if (column.includes("角色状态") || column.includes("权限状态")) return pick(["已启用", "待生效", "停用"]);
+      if (column.includes("阅读状态")) return pick(["已读", "未读", "已读"]);
+      if (column.includes("处理状态")) return pick(["待处理", "处理中", "已完成"]);
+      if (column.includes("操作结果")) return pick(["成功", "成功", "失败"]);
+      return pick(["正常", "待处理", "已结束"]);
+    }
+
+    function isTagColumn(column) {
+      return column.includes("状态") || column.includes("结果") || column.startsWith("是否");
+    }
+
+    function cellValue(column, index, groupName, childName) {
+      const tenant = currentTenant().name;
+      const n = index + 1;
+      const pick = (items) => items[index % items.length];
+
+      if (column === "操作") return "";
+      if (column.includes("编号") || column.includes("单号")) return codeValue(column, index, groupName);
+      if (["所属企业", "投放企业", "授权企业", "适用企业"].includes(column)) return tenant;
+      if (column === "企业名称" || column === "结算主体" || column === "结算对象") return tenant;
+      if (column === "企业简称") return tenant === "强生" ? "强生" : "BMS";
+      if (column === "所属行业") return pick(["医药健康", "生命科学", "员工关怀"]);
+      if (column === "客户等级") return pick(["KA客户", "重点客户", "普通客户"]);
+      if (column === "员工人数") return `${1280 + index * 86}`;
+      if (column.includes("福利包数") || column.includes("关联商品数") || column.includes("关联活动数") || column.includes("关联资源数") || column.includes("活动批次数") || column.includes("投放商品数") || column.includes("组件数量") || column.includes("授权菜单数") || column.includes("授权功能数") || column.includes("SKU 数量") || column.includes("订单数量") || column.includes("核销数量") || column.includes("订单数")) return `${8 + index * 3}`;
+      if (column.includes("预算总额")) return amountValue(300000, index);
+      if (column.includes("已消耗预算") || column.includes("已消耗金额") || column.includes("GMV") || column.includes("应结算金额")) return amountValue(128000, index);
+      if (column.includes("冻结金额") || column.includes("调整金额")) return amountValue(6000, index);
+      if (column.includes("剩余金额") || column.includes("实结算金额")) return amountValue(166000, index);
+      if (column.includes("使用率") || column.includes("参与率") || column.includes("核销率") || column.includes("退款率") || column.includes("点击率") || column.includes("转化率")) return `${48 + index * 7}%`;
+      if (column.includes("预警阈值")) return index % 2 === 0 ? "80%" : "剩余 20%";
+      if (column.includes("开始时间") || column.includes("生效时间") || column.includes("有效期开始") || column.includes("投放开始时间") || column.includes("合同开始时间")) return dateValue(index, -2);
+      if (column.includes("结束时间") || column.includes("失效时间") || column.includes("有效期结束") || column.includes("投放结束时间") || column.includes("合同结束时间")) return `2026-12-${String(20 - index).padStart(2, "0")}`;
+      if (column.includes("创建时间") || column.includes("更新时间") || column.includes("最近登录时间") || column.includes("最近使用时间") || column.includes("发放时间") || column.includes("提交时间") || column.includes("审核时间") || column.includes("投放时间") || column.includes("最近发布时间") || column.includes("发送时间") || column.includes("下单时间") || column.includes("支付时间") || column.includes("核销时间") || column.includes("生成时间") || column.includes("确认时间") || column.includes("操作时间")) return timeValue(index);
+      if (column.includes("统计日期") || column.includes("可预约日期") || column.includes("预约日期")) return dateValue(index);
+      if (column.includes("开始时间") || column.includes("结束时间")) return `${10 + index}:00`;
+      if (column.includes("手机号") || column.includes("联系电话") || column.includes("登录手机号")) return `138${String(10000000 + index * 234567).slice(0, 8)}`;
+      if (column.includes("客户经理")) return pick(sample.managers);
+      if (column.includes("创建人") || column.includes("操作人") || column.includes("提交人") || column.includes("负责人") || column.includes("更新人")) return pick(sample.managers);
+      if (column.includes("员工姓名")) return pick(sample.employees);
+      if (column.includes("员工身份")) return pick(["会长", "普通员工", "普通员工"]);
+      if (column === "工号") return `EMP${String(8000 + index * 17)}`;
+      if (column === "邮箱") return `employee${index + 1}@${currentTenant().name === "强生" ? "jnj" : "bms"}.example.com`;
+      if (column.includes("所属部门")) return pick(sample.departments);
+      if (column.includes("账号名称")) return `${pick(sample.roles)}账号${n}`;
+      if (column.includes("角色名称")) return pick(sample.roles);
+      if (column.includes("所属角色") || column === "角色") return pick(sample.roles);
+      if (column.includes("数据权限范围") || column.includes("数据范围")) return index % 2 === 0 ? "当前企业数据" : "授权企业数据";
+      if (column.includes("权限类型") || column.includes("数据权限类型")) return pick(["按企业隔离", "按角色授权", "按模块授权"]);
+      if (column.includes("可查看模块")) return "商品、订单、活动、报表";
+      if (column.includes("可操作功能")) return "查看、编辑、导出";
+      if (column.includes("授权企业数")) return "2";
+      if (column.includes("权益类型")) return pick(["节日福利额度", "生日福利额度", "健康福利额度"]);
+      if (column.includes("权益方案名称")) return pick(["年度员工福利权益方案", "健康关怀权益方案", "节日福利权益方案", "运动活动权益方案"]);
+      if (column.includes("适用范围")) return pick(["全体员工", "总部员工", "研发中心", "指定部门"]);
+      if (column.includes("覆盖员工数")) return `${860 + index * 64}`;
+      if (column.includes("权益总额度")) return amountValue(260000, index);
+      if (column.includes("已分配额度")) return amountValue(180000, index);
+      if (column.includes("发放额度")) return amountValue(1000, index);
+      if (column.includes("已使用额度")) return amountValue(420, index);
+      if (column.includes("剩余额度")) return amountValue(580, index);
+      if (column.includes("预算名称")) return `${tenant}年度福利预算`;
+      if (column.includes("预算周期") || column.includes("结算周期")) return pick(["月度", "季度", "年度"]);
+      if (column.includes("结算方式")) return pick(["月结", "按单结算", "预充值"]);
+      if (column.includes("对账规则")) return pick(["按核销对账", "按订单对账", "按结算周期对账"]);
+      if (column.includes("开票类型")) return pick(["增值税专票", "增值税普票", "不开票"]);
+      if (column.includes("税率")) return pick(["6%", "9%", "13%"]);
+      if (column.includes("供应商名称") || column === "供应商") return pick(sample.suppliers);
+      if (column.includes("供应商类型")) return pick(["场馆服务商", "课程服务商", "实物供应商"]);
+      if (column.includes("合作品类")) return pick(["运动场馆", "课程培训", "节日礼品"]);
+      if (column.includes("联系人")) return pick(sample.managers);
+      if (column.includes("账期")) return pick(["月结 30 天", "月结 45 天", "T+15"]);
+      if (column.includes("资源名称") || column.includes("关联资源") || column.includes("绑定资源名称") || column.includes("TOP 资源")) return pick(sample.resources);
+      if (column.includes("资源类型") || column.includes("绑定资源类型") || column.includes("适用资源类型")) return pick(sample.resourceTypes);
+      if (column.includes("资源分类")) return pick(["运动场馆", "课程培训", "健康体检", "实物福利"]);
+      if (column.includes("履约方式")) return pick(["预约核销", "券码核销", "物流发货"]);
+      if (column.startsWith("是否")) return index % 2 === 0 ? "是" : "否";
+      if (column.includes("分类名称")) return pick(["运动预约", "课程报名", "兑换券", "体检服务", "实物福利"]);
+      if (column.includes("上级分类")) return "企业福利资源";
+      if (column.includes("排序")) return `${10 + index}`;
+      if (column.includes("容量类型")) return pick(["日容量", "时间段名额", "券码库存"]);
+      if (column.includes("总容量") || column.includes("总库存") || column.includes("总名额") || column.includes("券码总数") || column.includes("活动库存")) return `${300 + index * 40}`;
+      if (column.includes("已预约") || column.includes("已兑换") || column.includes("已占用") || column.includes("已核销") || column.includes("已发放数") || column.includes("已使用数") || column.includes("已售") || column.includes("已参与人数") || column.includes("已领取")) return `${80 + index * 12}`;
+      if (column.includes("剩余容量") || column.includes("剩余库存") || column.includes("剩余库存 / 名额") || column.includes("未使用数")) return `${180 + index * 9}`;
+      if (column.includes("券码名称")) return pick(["英语课程兑换码", "线上学习服务券", "体检抵扣券"]);
+      if (column.includes("券码类型")) return pick(["一券一码", "通用码", "批量券码"]);
+      if (column.includes("规则名称")) return `${childName}规则 ${n}`;
+      if (column.includes("核销方式")) return pick(["扫码核销", "券码核销", "人工核销"]);
+      if (column.includes("核销凭证")) return pick(["二维码", "券码", "手机号"]);
+      if (column.includes("核销有效期")) return "预约当日有效";
+      if (column.includes("审核意见")) return index % 2 === 0 ? "资料完整，通过" : "待补充资源说明";
+      if (column.includes("商品名称") || column.includes("TOP 商品")) return pick(sample.products);
+      if (column.includes("关联商品")) return pick(sample.products);
+      if (column.includes("商品类型")) return pick(["预约商品", "兑换商品", "实物商品"]);
+      if (column.includes("商品类目")) return pick(["运动健康", "课程学习", "节日福利"]);
+      if (column.includes("类目名称")) return pick(["运动健康", "课程学习", "节日福利", "健康体检", "生活服务"]);
+      if (column.includes("父级类目")) return pick(["一级类目", "福利商城", "活动专区"]);
+      if (column.includes("类目层级")) return pick(["一级", "二级", "三级"]);
+      if (column.includes("类目状态")) return pick(["已启用", "待启用", "停用"]);
+      if (column.includes("销售价") || column.includes("订单金额")) return amountValue(129, index);
+      if (column.includes("上架时间")) return timeValue(index, 10);
+      if (column.includes("活动名称")) return pick(sample.activities);
+      if (column.includes("活动类型") || column.includes("适用活动类型")) return pick(["福利活动", "抢票活动", "预约活动", "兑换活动"]);
+      if (column.includes("批次名称")) return `第 ${n} 批次`;
+      if (column.includes("参与员工范围") || column.includes("员工范围") || column.includes("投放范围")) return pick(["全员", "指定部门", "指定员工"]);
+      if (column.includes("每人限制") || column.includes("每人限购")) return pick(["每人 1 次", "每人 2 次", "不限次数"]);
+      if (column.includes("参与规则")) return "按部门与权益余额校验";
+      if (column.includes("页面名称")) return pick(sample.pages);
+      if (column.includes("页面类型")) return pick(["首页", "专题页", "活动页"]);
+      if (column.includes("页面模板")) return pick(["标准福利模板", "节日活动模板", "预约服务模板"]);
+      if (column === "PV") return `${6800 + index * 420}`;
+      if (column === "UV") return `${2300 + index * 180}`;
+      if (column.includes("点击次数") || column.includes("曝光量") || column.includes("点击量")) return `${1200 + index * 160}`;
+      if (column.includes("广告位名称")) return pick(sample.ads);
+      if (column.includes("广告位类型")) return pick(["Banner", "弹窗", "楼层广告"]);
+      if (column.includes("展示位置")) return pick(["福利首页顶部", "活动列表页", "商品详情页"]);
+      if (column.includes("关联页面")) return pick(sample.pages);
+      if (column.includes("展示规则")) return pick(["按企业投放", "按员工标签投放", "按时间段投放"]);
+      if (column.includes("订单类型")) return pick(["预约订单", "兑换订单", "实物订单"]);
+      if (column.includes("关联订单编号")) return `ORD202606${String(index + 1).padStart(3, "0")}`;
+      if (column.includes("预约时间段")) return pick(["09:00-10:00", "14:00-15:00", "18:00-19:00"]);
+      if (column.includes("投诉人")) return pick(sample.employees);
+      if (column.includes("投诉来源")) return pick(["订单详情", "小程序个人中心", "客服录入", "企业客户反馈"]);
+      if (column.includes("投诉类型") || column.includes("适用投诉类型") || column.includes("TOP 投诉类型")) return pick(["履约问题", "商品问题", "退款问题", "服务态度", "活动规则问题"]);
+      if (column.includes("投诉对象")) return pick(["订单履约", "商品服务", "供应商服务", "活动配置", "客服服务"]);
+      if (column.includes("投诉内容")) return pick(["预约确认时间较长，需要客服跟进", "商品库存与页面展示不一致", "退款到账时间超过预期", "供应商现场服务体验不佳"]);
+      if (column.includes("投诉等级") || column.includes("默认优先级")) return pick(["高", "中", "低"]);
+      if (column.includes("责任归属") || column.includes("TOP 责任归属")) return pick(["平台运营", "供应商履约", "客服处理", "企业配置"]);
+      if (column.includes("当前处理节点")) return pick(["待受理", "客服处理中", "供应商反馈中", "待回访"]);
+      if (column.includes("剩余处理时长")) return pick(["6 小时", "18 小时", "已超时 2 小时", "1 天"]);
+      if (column.includes("SLA 时长")) return pick(["8 小时", "24 小时", "48 小时"]);
+      if (column.includes("超时提醒")) return pick(["提前 2 小时提醒", "提前 4 小时提醒", "超时立即提醒"]);
+      if (column.includes("自动分派")) return index % 2 === 0 ? "是" : "否";
+      if (column.includes("平均处理时长")) return pick(["3.6 小时", "5.2 小时", "1.4 天"]);
+      if (column.includes("投诉总数")) return `${36 + index * 5}`;
+      if (column.includes("待处理数")) return `${6 + index}`;
+      if (column.includes("已完结数")) return `${24 + index * 4}`;
+      if (column.includes("超时数")) return `${1 + (index % 4)}`;
+      if (column.includes("业务类型")) return pick(["福利兑换", "场馆预约", "课程报名"]);
+      if (column.includes("参与员工数")) return `${560 + index * 38}`;
+      if (column.includes("角色说明")) return pick(["管理当前企业业务数据", "处理订单与售后", "查看报表与结算"]);
+      if (column.includes("消息标题")) return pick(["活动即将结束提醒", "库存预警通知", "结算单生成通知"]);
+      if (column.includes("消息类型")) return pick(["系统提醒", "业务预警", "结算通知"]);
+      if (column.includes("触达对象")) return pick(["运营管理员", "客服专员", "财务管理员"]);
+      if (column.includes("待办类型")) return pick(["订单履约", "活动审核", "结算确认"]);
+      if (column.includes("待办内容")) return pick(currentTenant().todos);
+      if (column.includes("关联业务")) return pick(["订单履约", "活动管理", "资源审核"]);
+      if (column.includes("优先级")) return pick(["高", "中", "低"]);
+      if (column.includes("操作模块")) return groupName;
+      if (column.includes("操作类型")) return pick(["新增", "编辑", "导出", "审核"]);
+      if (column.includes("操作对象")) return childName;
+      if (column.includes("操作内容")) return `更新${childName}配置`;
+      if (column.includes("IP 地址")) return `10.12.8.${30 + index}`;
+      if (column.includes("参数名称")) return pick(["预算预警阈值", "订单自动关闭时间", "核销有效期"]);
+      if (column.includes("参数类型")) return pick(["业务参数", "订单参数", "权限参数"]);
+      if (column.includes("参数值")) return pick(["80%", "30分钟", "预约当日"]);
+      if (isTagColumn(column)) return statusValue(column, index);
+      return `${childName}数据 ${n}`;
+    }
+
+    function makeRows(config, groupName, childName) {
+      return Array.from({ length: 8 }, (_, index) => {
+        const row = {};
+        config.columns.forEach(column => {
+          row[column] = cellValue(column, index, groupName, childName);
+        });
+        return row;
+      });
+    }
+
+    function renderCell(column, value, context = {}) {
+      if (column === "操作") {
+        if (context.groupName === "企业客户管理" && context.childName === "企业员工管理") {
+          return `
+            <button class="action-link" type="button" onclick="renderEmployeeDetailPage(${context.index || 0})">查看</button>
+            <button class="action-link" type="button" onclick="alert('编辑员工信息')">编辑</button>
+            <button class="action-link" type="button" onclick="alert('更多员工操作')">更多</button>
+          `;
+        }
+        if (context.groupName === "订单中心" && context.childName === "订单列表") {
+          return `
+            <button class="action-link" type="button" onclick="renderOrderDetailPage(${context.index || 0})">查看</button>
+            <button class="action-link" type="button" onclick="alert('编辑订单备注')">编辑</button>
+            <button class="action-link" type="button" onclick="alert('更多订单操作')">更多</button>
+          `;
+        }
+        return `
+          <button class="action-link" type="button" onclick="alert('查看详情')">查看</button>
+          <button class="action-link" type="button" onclick="alert('编辑记录')">编辑</button>
+          <button class="action-link" type="button" onclick="alert('更多操作')">更多</button>
+        `;
+      }
+      if (isTagColumn(column)) {
+        return `<span class="tag ${statusClass(value)}">${value}</span>`;
+      }
+      return value;
+    }
+
+    function formInput(label, required = false, type = "input", placeholder = "") {
+      const requiredIcon = required ? '<span class="required">*</span>' : "";
+      const selectOptions = {
+        "所属行业": ["医药健康", "互联网科技", "制造业", "金融服务"],
+        "企业状态": ["合作中", "待启用", "停用"],
+        "客户等级": ["KA客户", "重点客户", "普通客户"],
+        "合同状态": ["履约中", "待生效", "即将到期", "已结束"],
+        "预算周期": ["月度", "季度", "年度"],
+        "结算周期": ["月结", "季度结", "年度结"],
+        "结算方式": ["预充值", "按单结算", "月度账单"],
+        "开票类型": ["增值税专票", "增值税普票", "不开票"]
+        ,
+        "所属企业": ["强生", "BMS"],
+        "所属部门": ["市场部", "研发部", "人力资源部", "财务部", "销售部"],
+        "员工状态": ["在职", "待入职", "离职"],
+        "员工身份": ["会长", "普通员工"],
+        "白名单状态": ["已加入", "待加入", "已移除"],
+        "可见福利范围": ["全部福利", "部门福利", "指定活动"],
+        "账号状态": ["已启用", "待启用", "停用"],
+        "角色": ["员工", "部门管理员", "企业管理员"],
+        "数据权限范围": ["本人数据", "本部门数据", "当前企业数据"],
+        "权益类型": ["节日福利额度", "生日福利额度", "健康福利额度"],
+        "发放状态": ["立即发放", "暂不发放", "按批次发放"]
+        ,
+        "所属角色": ["超级管理员", "运营管理员", "客服专员", "财务管理员", "只读观察员"],
+        "是否启用账号": ["启用", "停用"]
+      };
+      const input = type === "select"
+        ? `<select class="select"><option>请选择${label}</option>${(selectOptions[label] || ["启用", "停用"]).map(option => `<option>${option}</option>`).join("")}</select>`
+        : type === "textarea"
+          ? `<textarea class="textarea" placeholder="${placeholder || `请输入${label}`}"></textarea>`
+          : `<input class="field" placeholder="${placeholder || `请输入${label}`}" />`;
+      return `
+        <label class="form-item ${type === "textarea" ? "full" : ""}">
+          <span class="filter-label">${requiredIcon}${label}</span>
+          ${input}
+        </label>
+      `;
+    }
+
+    function selectDataPermissionMode(mode) {
+      activeDataPermissionMode = mode;
+      renderSystemAccountCreatePage();
+    }
+
+    function toggleRoleDropdown(event) {
+      event.stopPropagation();
+      const selector = document.getElementById("roleMultiSelect");
+      if (selector) {
+        selector.classList.toggle("open");
+      }
+    }
+
+    function renderDataPermissionPanel() {
+      if (activeDataPermissionMode === "self") {
+        return `
+          <div class="cascade-level">
+            <label class="cascade-option active">
+              <input type="radio" checked />
+              仅本人创建数据
+            </label>
+            <div class="cascade-tip">账号仅可查看和处理本人创建或分配给本人的业务数据。</div>
+          </div>
+        `;
+      }
+      return `
+        <div class="cascade-level">
+          <label class="cascade-option active">
+            <input type="checkbox" checked />
+            强生
+          </label>
+          <label class="cascade-option active">
+            <input type="checkbox" checked />
+            BMS
+          </label>
+        </div>
+      `;
+    }
+
+    function renderDataPermissionCascade() {
+      const modes = [
+        ["enterprise", "按企业维度"],
+        ["self", "仅本人创建数据"]
+      ];
+      return `
+        <div class="permission-cascade">
+          <span class="filter-label"><span class="required">*</span>数据权限范围</span>
+          <div class="cascade-box">
+            <div class="cascade-level">
+              ${modes.map(mode => `
+                <button class="cascade-option ${activeDataPermissionMode === mode[0] ? "active" : ""}" type="button" onclick="selectDataPermissionMode('${mode[0]}')">${mode[1]}</button>
+              `).join("")}
+            </div>
+            ${renderDataPermissionPanel()}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderRoleMultiSelect() {
+      return `
+        <div class="form-item full">
+          <span class="filter-label"><span class="required">*</span>所属角色</span>
+          <div class="role-multi-select" id="roleMultiSelect">
+            <button class="multi-select-trigger" type="button" onclick="toggleRoleDropdown(event)">
+              <span>运营管理员、客服专员</span>
+              <span>⌄</span>
+            </button>
+            <div class="multi-select-menu" onclick="event.stopPropagation()">
+              <label class="cascade-option active">
+                <input type="checkbox" checked />
+                运营管理员
+              </label>
+              <label class="cascade-option active">
+                <input type="checkbox" checked />
+                客服专员
+              </label>
+              <label class="cascade-option">
+                <input type="checkbox" />
+                财务管理员
+              </label>
+              <label class="cascade-option">
+                <input type="checkbox" />
+                只读观察员
+              </label>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderSystemAccountCreatePage() {
+      document.getElementById("topBreadcrumb").innerHTML = `<span>系统设置</span> / <span>账号管理</span> / <span>新增账号</span>`;
+      document.getElementById("content").innerHTML = `
+        <div class="form-page">
+          <section class="card form-section">
+            <div class="section-title">登录信息</div>
+            <div class="form-grid">
+              ${formInput("账号名称", true, "input", "请输入后台账号名称")}
+              ${formInput("登录手机号", true, "input", "请输入登录手机号")}
+              ${formInput("登录邮箱", false, "input", "请输入登录邮箱")}
+              <label class="form-item">
+                <span class="filter-label"><span class="required">*</span>初始密码</span>
+                <input class="field" value="系统自动生成" disabled />
+              </label>
+              ${formInput("是否启用账号", true, "select")}
+              ${formInput("账号有效期", false, "input", "请选择账号有效期")}
+            </div>
+          </section>
+
+          <section class="card form-section">
+            <div class="section-title">角色与数据权限</div>
+            <div class="form-grid">
+              ${renderRoleMultiSelect()}
+              ${renderDataPermissionCascade()}
+            </div>
+          </section>
+
+          <section class="card form-section">
+            <div class="section-title">备注信息</div>
+            <div class="form-grid">
+              ${formInput("备注", false, "textarea", "请输入账号用途、创建原因或交接说明")}
+            </div>
+          </section>
+
+          <div class="form-footer">
+            <button class="btn" type="button" onclick="render()">取消</button>
+            <button class="btn primary" type="button" onclick="alert('账号信息已提交')">提交</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderCustomerCreatePage() {
+      document.getElementById("topBreadcrumb").innerHTML = `<span>企业客户管理</span> / <span>新增企业</span>`;
+      document.getElementById("content").innerHTML = `
+        <div class="form-page">
+          <section class="card form-section">
+            <div class="section-title">基础信息</div>
+            <div class="form-grid">
+              ${formInput("所属企业", true, "select")}
+              ${formInput("企业名称", true, "input", "请输入企业完整名称")}
+              ${formInput("企业简称", true)}
+              ${formInput("所属行业", true, "select")}
+              ${formInput("统一社会信用代码", true)}
+              ${formInput("企业状态", true, "select")}
+              ${formInput("客户等级", true, "select")}
+              ${formInput("员工人数", false)}
+              ${formInput("客户经理", true)}
+              ${formInput("企业地址", false)}
+            </div>
+          </section>
+
+          <section class="card form-section">
+            <div class="section-title">联系人信息</div>
+            <div class="form-grid">
+              ${formInput("联系人姓名", true)}
+              ${formInput("联系人手机号", true)}
+              ${formInput("联系人邮箱", false)}
+              ${formInput("对接部门", false)}
+              ${formInput("职务", false)}
+              ${formInput("备用联系电话", false)}
+            </div>
+          </section>
+
+          <section class="card form-section">
+            <div class="section-title">合同信息</div>
+            <div class="form-grid">
+              ${formInput("合同编号", true)}
+              ${formInput("合同状态", true, "select")}
+              ${formInput("合同开始时间", true)}
+              ${formInput("合同结束时间", true)}
+              ${formInput("合同金额", false)}
+              ${formInput("签约主体", true)}
+            </div>
+          </section>
+
+          <section class="card form-section">
+            <div class="section-title">预算与结算</div>
+            <div class="form-grid">
+              ${formInput("预算总额", true)}
+              ${formInput("预算周期", true, "select")}
+              ${formInput("预警阈值", false, "input", "例如 80%")}
+              ${formInput("结算周期", true, "select")}
+              ${formInput("结算方式", true, "select")}
+              ${formInput("开票类型", false, "select")}
+              ${formInput("备注", false, "textarea", "请输入企业备注、特殊结算说明或运营注意事项")}
+            </div>
+          </section>
+
+          <div class="form-footer">
+            <button class="btn" type="button" onclick="render()">取消</button>
+            <button class="btn primary" type="button" onclick="alert('企业信息已提交')">提交</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderEmployeeCreatePage() {
+      document.getElementById("topBreadcrumb").innerHTML = `<span>企业客户管理</span> / <span>企业员工管理</span> / <span>新增企业员工</span>`;
+      document.getElementById("content").innerHTML = `
+        <div class="form-page">
+          <section class="card form-section">
+            <div class="section-title">员工基础信息</div>
+            <div class="form-grid">
+              ${formInput("所属企业", true, "select")}
+              ${formInput("员工姓名", true)}
+              ${formInput("工号", true, "input", "请输入企业内部工号")}
+              ${formInput("手机号", true)}
+              ${formInput("邮箱", false, "input", "请输入企业邮箱")}
+              ${formInput("所属部门", true, "select")}
+              ${formInput("岗位", false)}
+              ${formInput("员工身份", true, "select")}
+              ${formInput("员工状态", true, "select")}
+              ${formInput("入职日期", false)}
+            </div>
+          </section>
+
+          <section class="card form-section">
+            <div class="section-title">备注信息</div>
+            <div class="form-grid">
+              ${formInput("备注", false, "textarea", "请输入企业员工备注、组织身份或小程序白名单导入说明")}
+            </div>
+          </section>
+
+          <div class="form-footer">
+            <button class="btn" type="button" onclick="render()">取消</button>
+            <button class="btn primary" type="button" onclick="alert('企业员工已提交')">提交</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function employeeDetailInfo(index) {
+      return {
+        name: sample.employees[index % sample.employees.length],
+        tenant: currentTenant().name,
+        workNo: `EMP${String(8000 + index * 17)}`,
+        phone: `138${String(10000000 + index * 234567).slice(0, 8)}`,
+        email: `employee${index + 1}@${currentTenant().name === "强生" ? "jnj" : "bms"}.example.com`,
+        department: sample.departments[index % sample.departments.length],
+        position: ["福利会长", "运营专员", "行政主管", "部门助理"][index % 4],
+        identity: index % 3 === 0 ? "会长" : "普通员工",
+        userTags: [
+          ["福利会长", "高活跃用户", "活动偏好-运动"],
+          ["普通员工", "生日福利用户", "课程偏好"],
+          ["普通员工", "运动达人", "抢票活跃"],
+          ["部门管理员", "健康关怀", "体检用户"],
+          ["新员工", "新人礼包", "待激活"]
+        ][index % 5],
+        status: index % 4 === 3 ? "离职" : "在职",
+        joinDate: `2024-${String(3 + index).padStart(2, "0")}-15`,
+        createdAt: timeValue(index, 18),
+        remark: index % 2 === 0 ? "企业小程序福利使用白名单成员" : "参与企业福利活动与权益发放"
+      };
+    }
+
+    function renderDetailTable(columns, rows) {
+      return `
+        <div class="detail-table-wrap">
+          <table class="detail-table">
+            <thead>
+              <tr>${columns.map(column => `<th>${column}</th>`).join("")}</tr>
+            </thead>
+            <tbody>
+              ${rows.map(row => `
+                <tr>${columns.map(column => `<td>${row[column]}</td>`).join("")}</tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function renderEmployeeBenefitTab(index) {
+      const benefitTypes = {
+        "运动": { scene: "运动场馆、骑行活动、球类活动名额", base: 820, used: 336, unit: "次" },
+        "家庭日": { scene: "家庭日预约、亲子活动名额", base: 420, used: 162, unit: "次" },
+        "工会/俱乐部": { scene: "工会活动、俱乐部活动、社群活动名额", base: 560, used: 224, unit: "次" },
+        "兴趣班": { scene: "烘焙课程、手作课程、线下培训", base: 640, used: 256, unit: "次" }
+      };
+      const types = Object.keys(benefitTypes);
+      const currentType = benefitTypes[activeEmployeeBenefitType] ? activeEmployeeBenefitType : types[0];
+      const config = benefitTypes[currentType];
+      const months = ["2026-01", "2026-02", "2026-03", "2026-04", "2026-05", "2026-06"];
+      const rows = months.map((month, monthIndex) => {
+        const grant = Math.min(20, 8 + ((index + monthIndex) % 7) + Math.floor(config.base / 140));
+        const used = Math.min(grant, 3 + ((index + monthIndex * 2) % 9));
+        return {
+          "月份": month,
+          "权益发放总数": grant.toLocaleString("zh-CN"),
+          "权益消耗总数": used.toLocaleString("zh-CN"),
+          "权益剩余总数": (grant - used).toLocaleString("zh-CN"),
+          "更新时间": `2026-06-${String(8 + monthIndex).padStart(2, "0")} 10:20`
+        };
+      });
+      return `
+        <div class="asset-sub-tabs">
+          ${types.map(type => `
+            <button class="asset-sub-tab ${currentType === type ? "active" : ""}" type="button" onclick="selectEmployeeBenefitType('${type}')">${type}</button>
+          `).join("")}
+        </div>
+        ${renderDetailTable(["月份", `权益发放总数（${config.unit}）`, `权益消耗总数（${config.unit}）`, `权益剩余总数（${config.unit}）`, "更新时间"], rows.map(row => ({
+          "月份": row["月份"],
+          [`权益发放总数（${config.unit}）`]: row["权益发放总数"],
+          [`权益消耗总数（${config.unit}）`]: row["权益消耗总数"],
+          [`权益剩余总数（${config.unit}）`]: row["权益剩余总数"],
+          "更新时间": row["更新时间"]
+        })))}
+      `;
+    }
+
+    function renderEmployeeAssetTab(index) {
+      const pointRows = [
+        { "明细类型": "获取", "积分变动": "+500", "来源 / 去向": "端午福利活动发放", "业务单号": "BEN202606001", "发生时间": "2026-06-12 09:30", "备注": "活动权益到账" },
+        { "明细类型": "使用", "积分变动": "-180", "来源 / 去向": "羽毛球场预约", "业务单号": "ORD202606018", "发生时间": "2026-06-08 18:05", "备注": "预约订单抵扣" },
+        { "明细类型": "获取", "积分变动": `+${260 + index * 20}`, "来源 / 去向": "兴趣班报名奖励", "业务单号": "ACT202606006", "发生时间": "2026-06-01 16:20", "备注": "报名激励" },
+        { "明细类型": "使用", "积分变动": "-320", "来源 / 去向": "端午实物福利包", "业务单号": "ORD202606011", "发生时间": "2026-05-28 13:42", "备注": "商品兑换抵扣" }
+      ];
+      const couponRows = [
+        { "优惠券名称": "新人礼包满减券", "明细类型": "获取", "变动数量": "+1", "使用门槛": "满 100 减 20", "来源 / 去向": "新人礼包领取", "有效期": "2026-06-10 至 2026-07-10", "发生时间": "2026-06-10 14:12", "状态": "未使用" },
+        { "优惠券名称": "体检套餐抵扣券", "明细类型": "使用", "变动数量": "-1", "使用门槛": "满 300 减 50", "来源 / 去向": "体检套餐预约", "有效期": "2026-05-01 至 2026-06-30", "发生时间": "2026-06-05 11:46", "状态": "已使用" },
+        { "优惠券名称": "课程报名优惠券", "明细类型": "获取", "变动数量": "+1", "使用门槛": "满 200 减 30", "来源 / 去向": "兴趣班活动奖励", "有效期": "2026-06-01 至 2026-08-31", "发生时间": "2026-06-01 16:20", "状态": "未使用" },
+        { "优惠券名称": "运动场馆体验券", "明细类型": "获取", "变动数量": "+1", "使用门槛": "无门槛", "来源 / 去向": "骑行活动报名", "有效期": "2026-05-20 至 2026-07-20", "发生时间": "2026-05-20 10:08", "状态": "未使用" }
+      ];
+      const pointTotal = 3680 + index * 260;
+      const couponTotal = 12 + index;
+      const tabs = ["积分", "优惠券"];
+      const table = activeEmployeeAssetTab === "优惠券"
+        ? renderDetailTable(["优惠券名称", "明细类型", "变动数量", "使用门槛", "来源 / 去向", "有效期", "发生时间", "状态"], couponRows)
+        : renderDetailTable(["明细类型", "积分变动", "来源 / 去向", "业务单号", "发生时间", "备注"], pointRows);
+      return `
+        <div class="asset-summary-grid">
+          <div class="asset-summary-card">
+            <span>积分总额</span>
+            <strong>${pointTotal.toLocaleString("zh-CN")}</strong>
+            <em>累计获取 ${(pointTotal + 820).toLocaleString("zh-CN")}，累计使用 820</em>
+          </div>
+          <div class="asset-summary-card">
+            <span>优惠券总额</span>
+            <strong>${couponTotal} 张</strong>
+            <em>可用 ${couponTotal - 3} 张，已使用 3 张</em>
+          </div>
+        </div>
+        <div class="asset-sub-tabs">
+          ${tabs.map(tab => `
+            <button class="asset-sub-tab ${activeEmployeeAssetTab === tab ? "active" : ""}" type="button" onclick="selectEmployeeAssetTab('${tab}')">${tab}</button>
+          `).join("")}
+        </div>
+        <div class="detail-filter">
+          <label class="filter-item">
+            <span class="filter-label">开始日期</span>
+            <input class="field" value="2026-06-01" />
+          </label>
+          <label class="filter-item">
+            <span class="filter-label">结束日期</span>
+            <input class="field" value="2026-06-14" />
+          </label>
+          <button class="btn primary" type="button" onclick="alert('按日期范围查询资产明细')">查询</button>
+          <button class="btn" type="button" onclick="alert('已重置日期范围')">重置</button>
+        </div>
+        ${table}
+      `;
+    }
+
+    function renderEmployeeAddressTab(index) {
+      const rows = [
+        { "省": "上海市", "市": "上海市", "区": "浦东新区", "街道": "张江镇", "详细地址": "祖冲之路 1239 号企业园区 8 号楼", "联系人": sample.employees[index % sample.employees.length], "联系电话": `138${String(10000000 + index * 234567).slice(0, 8)}`, "是否默认": "是" },
+        { "省": "上海市", "市": "上海市", "区": "徐汇区", "街道": "漕河泾街道", "详细地址": "宜山路 900 号科技大厦 12 层", "联系人": sample.employees[index % sample.employees.length], "联系电话": `139${String(20000000 + index * 198765).slice(0, 8)}`, "是否默认": "否" },
+        { "省": "浙江省", "市": "杭州市", "区": "滨江区", "街道": "长河街道", "详细地址": "江南大道 588 号办公区 A 座", "联系人": sample.employees[index % sample.employees.length], "联系电话": `137${String(30000000 + index * 176543).slice(0, 8)}`, "是否默认": "否" }
+      ];
+      return renderDetailTable(["省", "市", "区", "街道", "详细地址", "联系人", "联系电话", "是否默认"], rows);
+    }
+
+    function selectEmployeeDetailTab(tab) {
+      activeEmployeeDetailTab = tab;
+      renderEmployeeDetailPage(currentEmployeeDetailIndex);
+    }
+
+    function selectEmployeeBenefitType(type) {
+      activeEmployeeBenefitType = type;
+      renderEmployeeDetailPage(currentEmployeeDetailIndex);
+    }
+
+    function selectEmployeeAssetTab(tab) {
+      activeEmployeeAssetTab = tab;
+      renderEmployeeDetailPage(currentEmployeeDetailIndex);
+    }
+
+    function renderEmployeeDetailTab(index) {
+      if (activeEmployeeDetailTab === "资产详情") return renderEmployeeAssetTab(index);
+      if (activeEmployeeDetailTab === "地址管理") return renderEmployeeAddressTab(index);
+      return renderEmployeeBenefitTab(index);
+    }
+
+    function renderEmployeeDetailPage(index = 0) {
+      currentEmployeeDetailIndex = index;
+      const employee = employeeDetailInfo(index);
+      const tabs = ["权益详情", "资产详情", "地址管理"];
+      document.getElementById("topBreadcrumb").innerHTML = `<span>企业客户管理</span> / <span>企业员工管理</span> / <span>员工详情</span>`;
+      document.getElementById("content").innerHTML = `
+        <div class="detail-page">
+          <div class="detail-page-actions">
+            <button class="btn" type="button" onclick="render()">返回列表</button>
+          </div>
+          <div class="employee-overview-grid">
+            <section class="card">
+              <div class="detail-top">
+                <div class="detail-title">
+                  <strong>基础信息</strong>
+                </div>
+              </div>
+              <div class="detail-info-grid">
+                <div class="detail-item"><span>所属企业</span><strong>${employee.tenant}</strong></div>
+                <div class="detail-item"><span>员工姓名</span><strong>${employee.name}</strong></div>
+                <div class="detail-item"><span>工号</span><strong>${employee.workNo}</strong></div>
+                <div class="detail-item"><span>手机号</span><strong>${employee.phone}</strong></div>
+                <div class="detail-item"><span>邮箱</span><strong>${employee.email}</strong></div>
+                <div class="detail-item"><span>所属部门</span><strong>${employee.department}</strong></div>
+                <div class="detail-item"><span>岗位</span><strong>${employee.position}</strong></div>
+                <div class="detail-item"><span>员工身份</span><strong>${employee.identity}</strong></div>
+                <div class="detail-item"><span>员工状态</span><strong><span class="tag ${statusClass(employee.status)}">${employee.status}</span></strong></div>
+                <div class="detail-item"><span>入职日期</span><strong>${employee.joinDate}</strong></div>
+                <div class="detail-item"><span>创建时间</span><strong>${employee.createdAt}</strong></div>
+                <div class="detail-item"><span>备注</span><strong>${employee.remark}</strong></div>
+              </div>
+            </section>
+
+            <section class="card">
+              <div class="detail-title">
+                <strong>用户标签</strong>
+              </div>
+              <div class="user-tag-list">
+                ${employee.userTags.map(tag => `<span class="user-tag-chip">${tag}</span>`).join("")}
+              </div>
+            </section>
+          </div>
+
+          <section class="card">
+            <div class="detail-tabs">
+              ${tabs.map(tab => `
+                <button class="detail-tab ${activeEmployeeDetailTab === tab ? "active" : ""}" type="button" onclick="selectEmployeeDetailTab('${tab}')">${tab}</button>
+              `).join("")}
+            </div>
+            ${renderEmployeeDetailTab(index)}
+          </section>
+        </div>
+      `;
+    }
+
+    function orderDetailInfo(index) {
+      const orderStatus = activeOrderTab || ["预约中", "预定成功", "预约失败", "已完成", "已取消"][index % 5];
+      const employee = sample.employees[index % sample.employees.length];
+      const phone = `138${String(10000000 + index * 234567).slice(0, 8)}`;
+      const orderType = ["预约订单", "兑换订单", "实物订单"][index % 3];
+      const product = sample.products[index % sample.products.length];
+      const resource = sample.resources[index % sample.resources.length];
+      const amount = 129 + index * 35;
+      const addressParts = {
+        province: index % 2 === 0 ? "上海市" : "浙江省",
+        city: index % 2 === 0 ? "上海市" : "杭州市",
+        district: index % 2 === 0 ? "浦东新区" : "滨江区",
+        street: index % 2 === 0 ? "张江镇" : "长河街道",
+        detail: index % 2 === 0 ? "祖冲之路 1239 号企业园区 8 号楼" : "江南大道 588 号办公区 A 座"
+      };
+      const fullAddress = `${addressParts.province} ${addressParts.city} ${addressParts.district} ${addressParts.street} ${addressParts.detail}`;
+      return {
+        basic: [
+          ["订单编号", `ORD202606${String(index + 1).padStart(3, "0")}`],
+          ["订单来源", ["小程序商城", "运营后台代下单", "活动页报名", "CMS 首页入口"][index % 4]],
+          ["第三方订单编号", `TP${String(66000000 + index * 7319)}`],
+          ["所属企业", currentTenant().name],
+          ["员工姓名", employee],
+          ["手机号", phone],
+          ["订单类型", orderType],
+          ["订单状态", `<span class="tag ${statusClass(orderStatus)}">${orderStatus}</span>`],
+          ["下单时间", timeValue(index, 12)],
+          ["更新时间", timeValue(index, 36)]
+        ],
+        product: [
+          ["商品名称", `<button class="action-link" type="button" onclick="renderOrderProductDetailPage(${index})">${product}</button>`],
+          ["商品类型", orderType === "实物订单" ? "实物商品" : orderType === "兑换订单" ? "兑换商品" : "预约商品"],
+          ["关联资源", resource],
+          ["商品类目", ["运动", "家庭日", "工会/俱乐部", "兴趣班"][index % 4]],
+          ["SKU / 规格", ["标准场次", "单人名额", "福利礼包", "课程名额"][index % 4]],
+          ["购买数量", `${1 + (index % 2)}`],
+          ["权益金额", `¥${amount}`],
+          ["预约日期", dateValue(index)]
+        ],
+        delivery: [
+          ["履约方式", orderType === "实物订单" ? "物流配送" : "预约核销"],
+          ["收货人", employee],
+          ["联系电话", phone],
+          ["收货地址", fullAddress],
+          ["物流公司", orderType === "实物订单" ? "顺丰速运" : "无需物流"],
+          ["运单号", orderType === "实物订单" ? `SF${String(986000000 + index * 2381)}` : "-"],
+          ["发货时间", orderType === "实物订单" ? timeValue(index, 28) : "-"],
+          ["配送状态", `<span class="tag ${statusClass(orderStatus === "已完成" ? "已完成" : "待处理")}">${orderType === "实物订单" ? "配送中" : "无需配送"}</span>`],
+          ["物流明细", `<button class="action-link" type="button" onclick="renderLogisticsDetailPage(${index})">查看物流明细</button>`]
+        ],
+        payment: [
+          ["支付方式", ["权益支付", "积分抵扣", "优惠券抵扣", "混合支付"][index % 4]],
+          ["支付状态", `<span class="tag ${statusClass(orderStatus === "已取消" ? "已退款" : "已支付")}">${orderStatus === "已取消" ? "已退款" : "已支付"}</span>`],
+          ["支付金额", `¥${amount}`],
+          ["积分抵扣", `${120 + index * 20}`],
+          ["优惠券抵扣", index % 2 === 0 ? "¥20" : "-"],
+          ["支付时间", orderStatus === "预约中" ? "-" : timeValue(index, 18)],
+          ["交易流水号", orderStatus === "预约中" ? "-" : `PAY202606${String(index + 1).padStart(5, "0")}`],
+          ["结算状态", `<span class="tag ${statusClass(orderStatus === "已完成" ? "已结算" : "待确认")}">${orderStatus === "已完成" ? "已结算" : "待确认"}</span>`]
+        ],
+        afterSale: [
+          ["售后单号", `<button class="action-link" type="button" onclick="renderAfterSaleDetailPage(${index})">AS202606${String(index + 1).padStart(4, "0")}</button>`],
+          ["售后状态", `<span class="tag ${statusClass(orderStatus === "已取消" ? "已关闭" : "无售后")}">${orderStatus === "已取消" ? "已关闭" : "无售后"}</span>`],
+          ["售后类型", orderStatus === "已取消" ? "取消退款" : "-"],
+          ["申请时间", orderStatus === "已取消" ? timeValue(index, 24) : "-"],
+          ["退款金额", orderStatus === "已取消" ? `¥${amount}` : "-"],
+          ["处理人", orderStatus === "已取消" ? sample.managers[index % sample.managers.length] : "-"],
+          ["处理结果", orderStatus === "已取消" ? "退款已原路退回" : "暂无售后记录"]
+        ],
+        complaint: [
+          ["投诉单号", `<button class="action-link" type="button" onclick="renderComplaintDetailPage(${index})">CP202606${String(index + 1).padStart(4, "0")}</button>`],
+          ["投诉状态", `<span class="tag ${statusClass(index % 3 === 0 ? "待处理" : "已完成")}">${index % 3 === 0 ? "待处理" : "已完成"}</span>`],
+          ["投诉类型", index % 3 === 0 ? "履约体验" : "-"],
+          ["投诉内容", index % 3 === 0 ? "员工反馈预约确认时间较长，需要客服跟进。" : "暂无投诉记录"],
+          ["投诉时间", index % 3 === 0 ? timeValue(index, 44) : "-"],
+          ["处理结果", index % 3 === 0 ? "客服已联系供应商加急确认" : "-"],
+          ["处理备注", index % 3 === 0 ? "预计 1 个工作日内完成反馈" : "-"]
+        ]
+      };
+    }
+
+    function renderDetailItems(items) {
+      return `
+        <div class="detail-info-grid">
+          ${items.map(item => `
+            <div class="detail-item">
+              <span>${item[0]}</span>
+              <strong>${item[1]}</strong>
+            </div>
+          `).join("")}
+        </div>
+      `;
+    }
+
+    function renderDetailSection(title, items) {
+      return `
+        <section class="card">
+          <div class="section-title">${title}</div>
+          ${renderDetailItems(items)}
+        </section>
+      `;
+    }
+
+    function detailItemsToRow(items) {
+      return items.reduce((row, item) => {
+        row[item[0]] = item[1];
+        return row;
+      }, {});
+    }
+
+    function renderDetailRecordTable(items) {
+      const columns = items.map(item => item[0]);
+      return renderDetailTable(columns, [detailItemsToRow(items)]);
+    }
+
+    function renderDetailTableSection(title, items) {
+      return `
+        <section class="card">
+          <div class="section-title">${title}</div>
+          ${renderDetailRecordTable(items)}
+        </section>
+      `;
+    }
+
+    function renderOrderSubDetailPage(title, index, sections) {
+      document.getElementById("topBreadcrumb").innerHTML = `<span>订单中心</span> / <span>订单列表</span> / <span>${title}</span>`;
+      document.getElementById("content").innerHTML = `
+        <div class="detail-page">
+          <div class="detail-page-actions">
+            <button class="btn" type="button" onclick="renderOrderDetailPage(${index})">返回订单详情</button>
+          </div>
+          ${sections.map(section => renderDetailTableSection(section.title, section.items)).join("")}
+        </div>
+      `;
+    }
+
+    function renderOrderProductDetailPage(index = 0) {
+      const order = orderDetailInfo(index);
+      const productName = sample.products[index % sample.products.length];
+      renderOrderSubDetailPage("商品详情", index, [
+        {
+          title: "商品基础信息",
+          items: [
+            ["商品编号", `SPU202606${String(index + 1).padStart(3, "0")}`],
+            ["商品名称", productName],
+            ["商品类型", order.product[1][1]],
+            ["商品类目", order.product[3][1]],
+            ["绑定资源", sample.resources[index % sample.resources.length]],
+            ["供应商", sample.suppliers[index % sample.suppliers.length]],
+            ["销售价 / 权益价", order.product[6][1]],
+            ["商品状态", `<span class="tag running">销售中</span>`]
+          ]
+        },
+        {
+          title: "库存与履约",
+          items: [
+            ["SKU / 规格", order.product[4][1]],
+            ["总库存 / 名额", `${120 + index * 8}`],
+            ["已售 / 已预约", `${36 + index * 3}`],
+            ["剩余库存", `${84 + index * 5}`],
+            ["履约方式", order.delivery[0][1]],
+            ["上架时间", timeValue(index, 8)]
+          ]
+        }
+      ]);
+    }
+
+    function renderLogisticsDetailPage(index = 0) {
+      const order = orderDetailInfo(index);
+      const rows = [
+        { "时间": timeValue(index, 48), "物流节点": "快件已由本人签收", "操作网点": "上海浦东张江营业点", "处理人": "系统同步" },
+        { "时间": timeValue(index, 40), "物流节点": "快件正在派送", "操作网点": "上海浦东张江营业点", "处理人": "派送员" },
+        { "时间": timeValue(index, 32), "物流节点": "快件到达目的地转运中心", "操作网点": "上海转运中心", "处理人": "系统同步" },
+        { "时间": timeValue(index, 24), "物流节点": "商家已发货，快件已揽收", "操作网点": "供应商仓库", "处理人": sample.managers[index % sample.managers.length] }
+      ];
+      document.getElementById("topBreadcrumb").innerHTML = `<span>订单中心</span> / <span>订单列表</span> / <span>物流明细</span>`;
+      document.getElementById("content").innerHTML = `
+        <div class="detail-page">
+          <div class="detail-page-actions">
+            <button class="btn" type="button" onclick="renderOrderDetailPage(${index})">返回订单详情</button>
+          </div>
+          ${renderDetailTableSection("配送概况", [
+            ["物流公司", order.delivery[4][1]],
+            ["运单号", order.delivery[5][1]],
+            ["配送状态", order.delivery[7][1]],
+            ["收货人", order.delivery[1][1]],
+            ["联系电话", order.delivery[2][1]],
+            ["收货地址", order.delivery[3][1]]
+          ])}
+          <section class="card">
+            <div class="section-title">物流轨迹</div>
+            ${renderDetailTable(["时间", "物流节点", "操作网点", "处理人"], rows)}
+          </section>
+        </div>
+      `;
+    }
+
+    function renderAfterSaleDetailPage(index = 0) {
+      const order = orderDetailInfo(index);
+      renderOrderSubDetailPage("售后详情", index, [
+        {
+          title: "售后基础信息",
+          items: [
+            ["售后单号", `AS202606${String(index + 1).padStart(4, "0")}`],
+            ["关联订单编号", order.basic[0][1]],
+            ["售后状态", order.afterSale[1][1]],
+            ["售后类型", order.afterSale[2][1]],
+            ["申请时间", order.afterSale[3][1]],
+            ["退款金额", order.afterSale[4][1]],
+            ["申请人", order.basic[4][1]],
+            ["联系电话", order.basic[5][1]]
+          ]
+        },
+        {
+          title: "售后处理信息",
+          items: [
+            ["处理人", order.afterSale[5][1]],
+            ["处理结果", order.afterSale[6][1]],
+            ["退款方式", "原路退回"],
+            ["退款时间", order.afterSale[3][1] === "-" ? "-" : timeValue(index, 38)],
+            ["处理备注", order.afterSale[3][1] === "-" ? "暂无售后记录" : "已完成退款审核并同步财务"]
+          ]
+        }
+      ]);
+    }
+
+    function renderComplaintDetailPage(index = 0) {
+      const order = orderDetailInfo(index);
+      renderOrderSubDetailPage("投诉详情", index, [
+        {
+          title: "投诉基础信息",
+          items: [
+            ["投诉单号", `CP202606${String(index + 1).padStart(4, "0")}`],
+            ["关联订单编号", order.basic[0][1]],
+            ["投诉状态", order.complaint[1][1]],
+            ["投诉类型", order.complaint[2][1]],
+            ["投诉时间", order.complaint[4][1]],
+            ["投诉人", order.basic[4][1]],
+            ["联系电话", order.basic[5][1]]
+          ]
+        },
+        {
+          title: "投诉处理信息",
+          items: [
+            ["投诉内容", order.complaint[3][1]],
+            ["处理结果", order.complaint[5][1]],
+            ["处理备注", order.complaint[6][1]],
+            ["责任归属", index % 3 === 0 ? "供应商履约" : "-"],
+            ["客服跟进人", sample.managers[index % sample.managers.length]]
+          ]
+        }
+      ]);
+    }
+
+    function selectOrderDetailTab(tab) {
+      activeOrderDetailTab = tab;
+      renderOrderDetailPage(currentOrderDetailIndex);
+    }
+
+    function renderOrderDetailTab(order) {
+      if (activeOrderDetailTab === "售后信息") return renderDetailRecordTable(order.afterSale);
+      if (activeOrderDetailTab === "投诉信息") return renderDetailRecordTable(order.complaint);
+      return renderDetailRecordTable(order.delivery);
+    }
+
+    function renderOrderDetailPage(index = 0) {
+      currentOrderDetailIndex = index;
+      const order = orderDetailInfo(index);
+      const tabs = ["配送信息", "售后信息", "投诉信息"];
+      document.getElementById("topBreadcrumb").innerHTML = `<span>订单中心</span> / <span>订单列表</span> / <span>订单详情</span>`;
+      document.getElementById("content").innerHTML = `
+        <div class="detail-page">
+          <div class="detail-page-actions">
+            <button class="btn" type="button" onclick="render()">返回列表</button>
+          </div>
+          ${renderDetailSection("基本信息", order.basic)}
+          ${renderDetailTableSection("商品信息", order.product)}
+          ${renderDetailTableSection("支付信息", order.payment)}
+          <section class="card">
+            <div class="detail-tabs">
+              ${tabs.map(tab => `
+                <button class="detail-tab ${activeOrderDetailTab === tab ? "active" : ""}" type="button" onclick="selectOrderDetailTab('${tab}')">${tab}</button>
+              `).join("")}
+            </div>
+            ${renderOrderDetailTab(order)}
+          </section>
+        </div>
+      `;
+    }
+
+    const cmsComponentGroups = [
+      {
+        title: "基础组件",
+        items: [
+          ["search", "搜", "搜索框"],
+          ["banner", "轮", "轮播图"],
+          ["image", "图", "图片广告"],
+          ["title", "题", "标题文本"]
+        ]
+      },
+      {
+        title: "营销组件",
+        items: [
+          ["goods", "商", "商品列表"],
+          ["activity", "活", "活动专区"],
+          ["coupon", "券", "优惠券"],
+          ["notice", "告", "公告"]
+        ]
+      },
+      {
+        title: "业务组件",
+        items: [
+          ["nav", "导", "类目导航"],
+          ["reserve", "约", "预约入口"],
+          ["benefit", "益", "权益卡片"],
+          ["order", "单", "订单入口"]
+        ]
+      }
+    ];
+
+    let cmsBlocks = [
+      { id: "cms-banner", type: "banner", name: "首页轮播图", desc: "支持多张轮播图片、跳转活动或商品", style: "卡片式", link: "端午福利兑换活动", terminal: "小程序端" },
+      { id: "cms-nav", type: "nav", name: "金刚区导航", desc: "展示商品类目、抢票活动、兴趣班和订单入口", style: "四列图标", link: "系统功能入口", terminal: "小程序端" },
+      { id: "cms-goods", type: "goods", name: "推荐福利商品", desc: "按企业福利场景推荐商品与资源", style: "双列商品", link: "商品列表", terminal: "小程序端" },
+      { id: "cms-notice", type: "notice", name: "福利公告", desc: "展示企业福利发放、活动报名和服务提醒", style: "横向公告", link: "公告详情", terminal: "小程序端" }
+    ];
+    let cmsSelectedBlockId = "cms-banner";
+    let cmsDragIndex = null;
+
+    function cmsTitle(child) {
+      const map = {
+        "首页装修": ["首页装修", "拖拽配置小程序首页组件、轮播、业务入口与营销模块"],
+        "个人中心页": ["个人中心页装修", "配置个人中心入口、权益信息、订单入口与服务模块"],
+        "活动页": ["活动页装修", "搭建企业福利活动专题页，支持组件化编排与发布"]
+      };
+      return map[child] || ["页面装修", "拖拽组件、点击模块配置属性"];
+    }
+
+    function cloneCmsBlock(type) {
+      const template = {
+        search: ["搜索框", "支持搜索当前企业下的商品、活动和订单", "通栏", "搜索结果页"],
+        banner: ["首页轮播图", "支持多张轮播图片、跳转活动或商品", "卡片式", "活动详情页"],
+        image: ["图片广告", "用于专题入口、品牌露出和运营投放", "通栏图片", "自定义链接"],
+        title: ["标题文本", "用于分区标题、说明文字和页面分隔", "标题+副标题", "无跳转"],
+        goods: ["推荐福利商品", "展示商品、权益价和库存状态", "双列商品", "商品列表"],
+        activity: ["活动专区", "聚合抢票、兴趣班、骑行和摄影活动", "横向卡片", "活动列表"],
+        coupon: ["优惠券", "展示兑换券、满减券与领取状态", "券包样式", "领券中心"],
+        notice: ["福利公告", "展示福利发放、报名截止和服务通知", "横向公告", "公告详情"],
+        nav: ["类目导航", "展示核心业务入口和商品类目", "四列图标", "系统功能入口"],
+        reserve: ["预约入口", "展示场地、课程、体检等预约资源", "入口卡片", "预约列表"],
+        benefit: ["权益卡片", "展示企业权益额度、有效期和使用入口", "信息卡片", "权益中心"],
+        order: ["订单入口", "展示订单、预约、售后和核销入口", "功能入口", "订单中心"]
+      }[type] || ["自定义组件", "可配置展示内容和跳转链接", "标准样式", "自定义链接"];
+      return {
+        id: `cms-${type}-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+        type,
+        name: template[0],
+        desc: template[1],
+        style: template[2],
+        link: template[3],
+        terminal: "小程序端"
+      };
+    }
+
+    function selectedCmsBlock() {
+      return cmsBlocks.find(block => block.id === cmsSelectedBlockId) || cmsBlocks[0] || cloneCmsBlock("banner");
+    }
+
+    function currentCmsChild() {
+      const group = menuGroups[activeGroupIndex];
+      return group.children[activeChildIndex] || "首页装修";
+    }
+
+    function rerenderCms() {
+      renderCmsBuilderPage(currentCmsChild());
+    }
+
+    function selectCmsBlock(id) {
+      cmsSelectedBlockId = id;
+      rerenderCms();
+    }
+
+    function insertCmsComponent(type, index) {
+      const block = cloneCmsBlock(type);
+      if (Number.isInteger(index)) {
+        cmsBlocks.splice(index, 0, block);
+      } else {
+        cmsBlocks.push(block);
+      }
+      cmsSelectedBlockId = block.id;
+      rerenderCms();
+    }
+
+    function addCmsComponent(type) {
+      insertCmsComponent(type);
+    }
+
+    function startCmsComponentDrag(event, type) {
+      event.dataTransfer.setData("text/cms-component", type);
+      event.dataTransfer.effectAllowed = "copy";
+    }
+
+    function startCmsBlockDrag(event, index) {
+      cmsDragIndex = index;
+      event.dataTransfer.setData("text/cms-block", String(index));
+      event.dataTransfer.effectAllowed = "move";
+      event.currentTarget.classList.add("dragging");
+    }
+
+    function dropCmsBlock(event, targetIndex) {
+      event.preventDefault();
+      event.stopPropagation();
+      const componentType = event.dataTransfer.getData("text/cms-component");
+      if (componentType) {
+        insertCmsComponent(componentType, targetIndex + 1);
+        return;
+      }
+      const sourceIndex = Number(event.dataTransfer.getData("text/cms-block"));
+      if (!Number.isInteger(sourceIndex) || sourceIndex === targetIndex || sourceIndex < 0) return;
+      const moved = cmsBlocks.splice(sourceIndex, 1)[0];
+      const nextIndex = sourceIndex < targetIndex ? targetIndex - 1 : targetIndex;
+      cmsBlocks.splice(nextIndex, 0, moved);
+      cmsSelectedBlockId = moved.id;
+      cmsDragIndex = null;
+      rerenderCms();
+    }
+
+    function handleCmsStageDrop(event) {
+      event.preventDefault();
+      const componentType = event.dataTransfer.getData("text/cms-component");
+      if (componentType) {
+        insertCmsComponent(componentType);
+      }
+    }
+
+    function renderCmsComponentGroups() {
+      return cmsComponentGroups.map(group => `
+        <div class="component-group">
+          <div class="component-title">${group.title}</div>
+          <div class="component-grid">
+            ${group.items.map(item => `
+              <button class="component-item" type="button" draggable="true" ondragstart="startCmsComponentDrag(event, '${item[0]}')" onclick="addCmsComponent('${item[0]}')">
+                <span class="component-icon">${item[1]}</span>
+                <span>${item[2]}</span>
+              </button>
+            `).join("")}
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function renderCmsPreviewContent(block) {
+      if (block.type === "banner") {
+        return `<div class="banner-preview"><strong>${block.name}</strong><span>${block.desc}</span></div>`;
+      }
+      if (block.type === "nav") {
+        return `
+          <div class="nav-preview">
+            ${["商品类目", "抢票活动", "兴趣班", "订单中心"].map(text => `<div><div class="nav-dot"></div>${text}</div>`).join("")}
+          </div>
+        `;
+      }
+      if (block.type === "goods") {
+        return `
+          <strong>${block.name}</strong>
+          <div class="goods-preview">
+            <div class="goods-card">端午福利礼盒<br><span class="mini-text">权益价 120</span></div>
+            <div class="goods-card">羽毛球场预约<br><span class="mini-text">剩余 36 名额</span></div>
+          </div>
+        `;
+      }
+      if (block.type === "activity") {
+        return `<div class="image-preview">抢票活动 / 兴趣班 / 骑行活动专区</div>`;
+      }
+      if (block.type === "coupon" || block.type === "notice") {
+        return `<div class="${block.type === "coupon" ? "coupon-preview" : "notice-preview"}">${block.name}：${block.desc}</div>`;
+      }
+      if (block.type === "search") {
+        return `<div class="field" style="display:flex;align-items:center;color:#98a2b3;">搜索福利商品、活动、订单</div>`;
+      }
+      if (block.type === "title") {
+        return `<strong>${block.name}</strong><div class="mini-text">${block.desc}</div>`;
+      }
+      return `<div class="image-preview">${block.name}<br><span class="mini-text">${block.desc}</span></div>`;
+    }
+
+    function renderCmsPreviewBlock(block, index) {
+      return `
+        <section
+          class="preview-block ${block.id === cmsSelectedBlockId ? "active" : ""}"
+          draggable="true"
+          onclick="selectCmsBlock('${block.id}')"
+          ondragstart="startCmsBlockDrag(event, ${index})"
+          ondragover="event.preventDefault()"
+          ondrop="dropCmsBlock(event, ${index})"
+        >
+          <span class="drag-handle">拖拽</span>
+          ${renderCmsPreviewContent(block)}
+        </section>
+      `;
+    }
+
+    function renderCmsBuilderPage(child) {
+      const title = cmsTitle(child);
+      const selected = selectedCmsBlock();
+      document.getElementById("content").innerHTML = `
+        <div class="cms-builder">
+          <aside class="cms-panel">
+            <div class="cms-panel-head">
+              <span>组件库</span>
+              <span class="section-sub">拖拽添加</span>
+            </div>
+            <div class="cms-panel-body">
+              ${renderCmsComponentGroups()}
+            </div>
+          </aside>
+
+          <main class="phone-stage">
+            <div class="stage-toolbar">
+              <div>
+                <div class="section-title" style="margin-bottom: 4px;">${title[0]}</div>
+                <div class="section-sub">${title[1]}</div>
+              </div>
+              <div class="page-actions">
+                <button class="btn" type="button" onclick="alert('草稿已保存')">保存草稿</button>
+                <button class="btn" type="button" onclick="alert('打开预览')">预览</button>
+                <button class="btn primary" type="button" onclick="alert('页面已发布')">发布</button>
+              </div>
+            </div>
+
+            <div class="phone-frame">
+              <div class="phone-status"><span>9:41</span><span>企业福利</span></div>
+              <div class="phone-header">${child === "个人中心页" ? "个人中心" : child === "活动页" ? "福利活动页" : "企业福利商城"}</div>
+              <div class="preview-body" ondragover="event.preventDefault()" ondrop="handleCmsStageDrop(event)">
+                ${cmsBlocks.length
+                  ? cmsBlocks.map((block, index) => renderCmsPreviewBlock(block, index)).join("")
+                  : `<div class="cms-empty">从左侧拖拽组件到这里<br>搭建小程序页面</div>`}
+              </div>
+            </div>
+          </main>
+
+          <aside class="cms-panel">
+            <div class="cms-panel-head">
+              <span>属性配置</span>
+              <span class="tag running">当前选中</span>
+            </div>
+            <div class="cms-panel-body prop-form">
+              <div class="prop-row">
+                <label>模块名称</label>
+                <input class="field" value="${selected.name}" />
+              </div>
+              <div class="prop-row">
+                <label>展示样式</label>
+                <select class="select">
+                  <option>${selected.style}</option>
+                  <option>通栏</option>
+                  <option>卡片式</option>
+                  <option>双列商品</option>
+                  <option>横向滑动</option>
+                </select>
+              </div>
+              <div class="prop-row">
+                <label>跳转链接</label>
+                <input class="field" value="${selected.link}" />
+              </div>
+              <div class="prop-row">
+                <label>投放端</label>
+                <select class="select">
+                  <option>${selected.terminal}</option>
+                  <option>H5 端</option>
+                  <option>小程序端 + H5 端</option>
+                </select>
+              </div>
+              <div class="prop-row">
+                <label>主题色</label>
+                <div class="color-swatches">
+                  <span class="swatch" style="background:#1677ff"></span>
+                  <span class="swatch" style="background:#16a34a"></span>
+                  <span class="swatch" style="background:#f97316"></span>
+                  <span class="swatch" style="background:#111827"></span>
+                </div>
+              </div>
+              <div class="prop-row">
+                <label>组件说明</label>
+                <textarea class="textarea">${selected.desc}</textarea>
+              </div>
+              <div class="prop-row">
+                <label>装修规则</label>
+                <div class="mini-text">左侧组件可拖入中间手机预览区，预览区模块支持拖拽排序；点击模块后在右侧配置内容、样式与跳转。</div>
+              </div>
+            </div>
+          </aside>
+        </div>
+      `;
+    }
+
+    function renderListTable(config, rows, childName, groupName) {
+      const tableWidth = Math.max(980, config.columns.length * 152);
+      return `
+        <section class="card">
+          <div class="list-table-wrap">
+            <table class="list-table" style="min-width: ${tableWidth}px;">
+              <thead>
+                <tr>
+                  ${config.columns.map(column => `<th title="${column}">${column}</th>`).join("")}
+                </tr>
+              </thead>
+              <tbody>
+                ${rows.map((row, rowIndex) => `
+                  <tr>
+                    ${config.columns.map(column => `<td title="${row[column]}">${renderCell(column, row[column], { groupName, childName, row, index: rowIndex })}</td>`).join("")}
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+          <div class="table-pagination">
+            <span>共 128 条，每页 10 条</span>
+            <div class="pager">
+              <button class="pager-btn" type="button">上一页</button>
+              <button class="pager-btn active" type="button">1</button>
+              <button class="pager-btn" type="button">2</button>
+              <button class="pager-btn" type="button">3</button>
+              <button class="pager-btn" type="button">...</button>
+              <button class="pager-btn" type="button">13</button>
+              <button class="pager-btn" type="button">下一页</button>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function toggleCategory(key) {
+      if (categoryExpandedKeys.has(key)) {
+        categoryExpandedKeys.delete(key);
+      } else {
+        categoryExpandedKeys.add(key);
+      }
+      renderProductCategoryPage();
+    }
+
+    function renderCategoryNode(item, level, key) {
+      const hasChildren = (item.children || []).length > 0;
+      const expanded = categoryExpandedKeys.has(key);
+      return `
+        <div class="category-card level-${level} ${hasChildren ? "has-children" : ""}" ${hasChildren ? `onclick="toggleCategory('${key}')"` : ""}>
+          <div class="category-main">
+            ${hasChildren
+              ? `<button class="category-toggle ${expanded ? "open" : ""}" type="button" onclick="event.stopPropagation(); toggleCategory('${key}')" aria-label="${expanded ? "折叠" : "展开"}${item.name}">${expanded ? "⌄" : "›"}</button>`
+              : `<span class="category-toggle-placeholder"></span>`}
+            <div>
+              <div class="category-name">${item.name}</div>
+              <div class="category-meta">${item.meta}</div>
+            </div>
+          </div>
+          <div class="category-actions">
+            <button class="action-link" type="button" onclick="event.stopPropagation(); alert('编辑${item.name}')">编辑</button>
+            ${level < 3 ? `<button class="action-link" type="button" onclick="event.stopPropagation(); alert('在${item.name}下新增${level === 1 ? "二级" : "三级"}类目')">新增下级</button>` : ""}
+            <button class="action-link" type="button" onclick="event.stopPropagation(); alert('调整${item.name}排序')">排序</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderCategoryTree(items, level = 1, parentKey = "") {
+      return items.map(item => {
+        const key = parentKey ? `${parentKey}>${item.name}` : item.name;
+        const children = item.children || [];
+        return `
+          ${renderCategoryNode(item, level, key)}
+          ${children.length && categoryExpandedKeys.has(key) ? renderCategoryTree(children, level + 1, key) : ""}
+        `;
+      }).join("");
+    }
+
+    function renderProductCategoryPage() {
+      const categories = [
+        {
+          name: "运动健康",
+          meta: "一级类目 · 已启用 · 关联商品 86 个",
+          children: [
+            {
+              name: "场馆预约",
+              meta: "二级类目 · 上级：运动健康 · 关联商品 42 个",
+              children: [
+                { name: "羽毛球场", meta: "三级类目 · 上级：场馆预约 · 关联商品 18 个" },
+                { name: "骑行活动", meta: "三级类目 · 上级：场馆预约 · 关联商品 12 个" }
+              ]
+            },
+            {
+              name: "健康体检",
+              meta: "二级类目 · 上级：运动健康 · 关联商品 28 个",
+              children: [
+                { name: "年度体检", meta: "三级类目 · 上级：健康体检 · 关联商品 16 个" }
+              ]
+            }
+          ]
+        },
+        {
+          name: "课程学习",
+          meta: "一级类目 · 已启用 · 关联商品 64 个",
+          children: [
+            {
+              name: "兴趣课程",
+              meta: "二级类目 · 上级：课程学习 · 关联商品 36 个",
+              children: [
+                { name: "摄影课", meta: "三级类目 · 上级：兴趣课程 · 关联商品 18 个" },
+                { name: "烘焙课", meta: "三级类目 · 上级：兴趣课程 · 关联商品 10 个" }
+              ]
+            }
+          ]
+        },
+        {
+          name: "节日福利",
+          meta: "一级类目 · 已启用 · 关联商品 92 个",
+          children: [
+            {
+              name: "福利礼包",
+              meta: "二级类目 · 上级：节日福利 · 关联商品 54 个",
+              children: [
+                { name: "端午礼盒", meta: "三级类目 · 上级：福利礼包 · 关联商品 26 个" },
+                { name: "中秋礼盒", meta: "三级类目 · 上级：福利礼包 · 关联商品 20 个" }
+              ]
+            }
+          ]
+        }
+      ];
+
+      document.getElementById("content").innerHTML = `
+        <div class="category-page">
+          <section class="card">
+            <div class="category-toolbar">
+              <button class="btn primary" type="button" onclick="alert('新增一级类目')">新增一级类目</button>
+            </div>
+            <div class="category-tree">
+              ${renderCategoryTree(categories)}
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    function renderMockPage() {
+      const group = menuGroups[activeGroupIndex];
+      const child = group.children[activeChildIndex];
+      if (group.name === "CMS") {
+        renderCmsBuilderPage(child);
+        return;
+      }
+      if (group.name === "商品管理" && child === "商品类目") {
+        renderProductCategoryPage();
+        return;
+      }
+      const buttonName = pageButtonName(group.name, child);
+      const config = getPageConfig(group.name, child);
+      const rows = makeRows(config, group.name, child);
+      const actionButton = `<button class="btn primary" type="button" onclick="handlePrimaryAction('${buttonName}')">${buttonName}</button>`;
+
+      document.getElementById("content").innerHTML = `
+        <div class="mock-page">
+          ${renderFilters(config)}
+          <div class="list-action-bar">${actionButton}</div>
+          ${renderStatusTabs(config, group.name, child)}
+          ${renderListTable(config, rows, child, group.name)}
+        </div>
+      `;
+    }
+
+    function renderContent() {
+      if (activeGroupIndex === 0) {
+        renderHome();
+      } else {
+        renderMockPage();
+      }
+    }
+
+    function render() {
+      renderTopBreadcrumb();
+      renderWorkspaceTabs();
+      renderMenu();
+      renderContent();
+    }
+
+    document.addEventListener("click", function(event) {
+      const tenant = document.getElementById("tenant");
+      if (tenant && !tenant.contains(event.target)) {
+        tenant.classList.remove("open");
+      }
+      const roleSelector = document.getElementById("roleMultiSelect");
+      if (roleSelector && !roleSelector.contains(event.target)) {
+        roleSelector.classList.remove("open");
+      }
+    });
+
+    render();
+  </script>
+</body>
+</html>
